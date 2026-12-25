@@ -106,11 +106,22 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
       tab.dispose(); notify()
     } catch { if (tabs.get(docId)===tab) fail('无法读取“'+tab.entry.name+'”的最新版本，请检查原文件。') }
   }
-  async function flush(tab?: Writer) {
+  async function flush(tab?: Writer, action:'save'|'switch'|'close'='save') {
     if (!tab || await tab.flush()) return true
+    if (tab.protectedReason && !tab.composing && action!=='save') {
+      // Switching keeps the editor mounted. Closing must leave a recoverable copy.
+      if (action==='switch') {
+        void tab.draft()
+        return true
+      }
+      await tab.draft()
+      tab.syncView?.()
+      if (tab.canCloseTab) return true
+    }
     if (tab!==split) activate(tab.entry.id)
     if (tab.composing) fail('请先完成输入法选词。')
-    else fail('未能保存“' + tab.entry.name + '”，已取消离开。请重试或另存副本。')
+    else if (!tab.protectedReason) fail('未能保存“' + tab.entry.name + '”，已取消离开。请重试或另存副本。')
+    else if (action==='close' && !tab.draftError) fail('内容已变化，请再次关闭标签以保留最新草稿。')
     return false
   }
   async function flushDocs() {
@@ -128,7 +139,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
     if (entry.kind==='map') { show('map',entry); return }
     busy.current = true
     try {
-      if (current && current.entry.id !== entry.id && !await flush(current)) return
+      if (current && current.entry.id !== entry.id && !await flush(current,'switch')) return
       let tab = tabs.get(entry.id)
       if (!tab) {
         const doc = await call(window.coolNote.document.open, { sessionId, docId: entry.id, writable:true })
@@ -185,7 +196,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
     notify()
   }
   async function close(tab: Writer) {
-    if (busy.current || !await flush(tab) || tab.dirty || tab.composing) return
+    if (busy.current || !await flush(tab,'close') || tabs.get(tab.entry.id)!==tab || !tab.canCloseTab) return
     closed.current = [...closed.current.slice(-19),tab.entry]
     remove(tab)
   }

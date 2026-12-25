@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import Vditor from 'vditor'
+import 'vditor/dist/js/icons/ant.js'
 import 'vditor/dist/index.css'
 import { normalize, outline, project, moveSection } from '../../../../packages/editors/src/markdown'
 import { usePrefs } from './settings'
@@ -88,7 +89,7 @@ export function RichMarkdown({writer, mode, source, link}:{
       if (disposed || !initial || writer.doc.readOnly || writer.composing || value===previous) return
       const projected=project(raw,previous,value)
       if (projected===null || writer.protectedReason) {
-        writer.protectedReason='编辑器转换结果无法安全定位到原文，请另存副本。'
+        writer.protectedReason='无法将修改安全写回原文。可另存副本，或关闭标签保留恢复草稿。'
         writer.change(value); previous=value
       } else {
         writer.change(projected); previous=value; raw=projected
@@ -121,6 +122,8 @@ export function RichMarkdown({writer, mode, source, link}:{
     }
     const v=new Vditor(node,{
       cdn,lang:'zh_CN',mode,height:'100%',width:'100%',value:normalize(raw),cache:{enable:false},
+      // The icon sprite is bundled above. Disable Vditor's inline script under CSP.
+      icon:undefined,
       placeholder:'开始写作…',typewriterMode:prefs.typewriter,undoDelay:60,
       toolbar:['headings','bold','italic','strike','quote','list','ordered-list','check','link','upload','table','code','inline-code','undo','redo'],
       theme:document.documentElement.dataset.theme==='dark'?'dark':'classic',

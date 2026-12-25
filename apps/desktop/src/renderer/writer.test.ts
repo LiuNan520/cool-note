@@ -17,6 +17,38 @@ function writer(save: (r: Save) => unknown) {
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('文档保存', () => {
+  it('保护原件时关闭标签须等待最新草稿，旧回执、写入失败和输入法组词均不能放行', async () => {
+    const save = vi.fn(ok)
+    const tab = writer(save)
+    tab.protectedReason = '无法安全定位'
+    tab.change('第一版')
+    const put = vi.spyOn(window.coolNote.draft, 'put')
+    let finish!: () => void
+    put.mockImplementationOnce(r => new Promise(resolve => {
+      finish = () => resolve({ok:true, protocol:1, requestId:r.requestId, data:{editSeq:r.editSeq, savedAt:1}})
+    }))
+    const pending = tab.draft()
+    tab.change('第二版')
+    expect(tab.canCloseTab).toBe(false)
+    const latest = tab.draft()
+    expect(put).toHaveBeenCalledTimes(1)
+    finish()
+    await Promise.all([pending, latest])
+    expect(put.mock.calls.map(([r])=>r.content)).toEqual(['第一版','第二版'])
+    expect(tab.canCloseTab).toBe(true)
+    expect(tab.dirty).toBe(true)
+    tab.compose(true)
+    expect(tab.canCloseTab).toBe(false)
+    tab.compose(false)
+    tab.change('第三版')
+    put.mockRejectedValueOnce({code:'NO_SPACE'})
+    await tab.draft()
+    expect(tab.draftError).toContain('磁盘空间不足')
+    expect(tab.canCloseTab).toBe(false)
+    expect(await tab.flush()).toBe(false)
+    expect(save).not.toHaveBeenCalled()
+    tab.dispose()
+  })
   it('原件回执仅推进旧基线；后续文字等待第二次回执', async () => {
     const pending: (() => void)[] = []
     const save = vi.fn((r: Save) => new Promise(resolve => pending.push(() => resolve(ok(r)))))

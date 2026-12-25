@@ -30,7 +30,7 @@ export class Writer {
   private saving?: Promise<boolean>
   private timeout?: ReturnType<typeof setTimeout>
   private draftTimer?: ReturnType<typeof setInterval>
-  private drafting = false
+  private drafting?: Promise<void>
   private disposed = false
 
   constructor(readonly sessionId: string, public entry: Entry, public doc: OpenedDocument,
@@ -39,6 +39,9 @@ export class Writer {
     this.committed = this.editSeq = doc.draft?.editSeq ?? 0
   }
   get dirty() { return this.editSeq !== this.committed }
+  get canCloseTab() {
+    return !this.composing && (!this.dirty || (!!this.protectedReason && this.drafted === this.editSeq))
+  }
   get status() {
     if (this.protectedReason) return '原件受保护'
     if (this.problem) return '保存失败 · ' + reason(this.problem)
@@ -92,15 +95,20 @@ export class Writer {
       baseRev: this.doc.rev, editSeq: this.editSeq, content: this.content }
   }
   async draft() {
-    if (this.disposed || !this.dirty || this.drafted === this.editSeq || this.drafting || this.composing) return
+    if (this.drafting) await this.drafting
+    if (this.disposed || !this.dirty || this.drafted === this.editSeq || this.composing) return
+    if (!this.drafting) this.drafting = this.writeDraft().finally(() => { this.drafting = undefined; this.notify() })
+    await this.drafting
+  }
+  private async writeDraft() {
     if (this.exporter && !await this.capture()) return
-    this.drafting = true
+    const request = this.payload()
     try {
-      const saved = await call(window.coolNote.draft.put, this.payload())
+      const saved = await call(window.coolNote.draft.put, request)
+      if (saved.editSeq !== request.editSeq) throw { code:'OP_MISMATCH' }
       this.drafted = saved.editSeq
       this.draftError = ''
     } catch (error) { this.draftError = '恢复草稿写入失败 · ' + reason(error) }
-    finally { this.drafting = false; this.notify() }
   }
   async flush(syncGuard?:Pending['syncGuard']): Promise<boolean> {
     if (this.composing) return false

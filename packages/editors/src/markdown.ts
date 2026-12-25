@@ -20,7 +20,12 @@ export function project(raw:string, previous:string, next:string):string|null {
   const source=normalize(raw)
   const before=normalize(previous), after=normalize(next)
   if (before===after) return raw
-  const {from,to,insert}=difference(before,after)
+  // Vditor terminates even an empty document with LF. Exclude that synthetic
+  // terminator on both sides so appending a block never starts past EOF.
+  const syntheticEol=before===source+'\n' && after.endsWith('\n')
+  const {from,to,insert}=syntheticEol
+    ? difference(source,after.slice(0,-1))
+    : difference(before,after)
   let anchor=from
   if (before!==source && before!==source+'\n') {
     const candidates=new Set<number>()
