@@ -1,0 +1,341 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" lang="zh-CN">
+ <defs>
+ <filter id="shadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#101828" flood-opacity=".12"/><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#101828" flood-opacity=".06"/></filter>
+ <filter id="float" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="24" flood-color="#101721" flood-opacity=".17"/></filter>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#D4D8E0"/></pattern>
+ </defs>
+<rect x="0" y="0" width="1440" height="860" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" opacity="1" />
+<g data-name="窗口">
+<rect x="0" y="0" width="1440" height="33" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="0" y1="32.5" x2="1440" y2="32.5" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="17" cy="16" r="6" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="37" cy="16" r="6" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="57" cy="16" r="6" fill="#28C840" stroke="none" stroke-width="1"/>
+<g transform="translate(90.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></g>
+<g transform="translate(132.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></g>
+<g transform="translate(161.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></g>
+<g transform="translate(1409.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" /></g>
+<text x="720" y="21.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">Cool Note</text>
+</g>
+<rect x="0" y="33" width="220" height="827" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="220" y1="33" x2="220" y2="860" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<g transform="translate(12.50 49.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></g>
+<text x="39" y="62.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">全部脑图</text>
+<rect x="9" y="78" width="202" height="33" rx="8" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<text x="20" y="98.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">Java 并发编程</text>
+<text x="20" y="134.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">JVM 内存模型</text>
+<text x="20" y="170.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">数据库索引</text>
+<text x="20" y="206.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">网络协议</text>
+<text x="20" y="242.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">＋ 新建脑图</text>
+<text x="19" y="838.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">«  收起</text>
+<rect x="221" y="33" width="1219" height="827" rx="0" fill="url(#dots)" stroke="none" stroke-width="1" opacity="1" />
+<rect x="235" y="47.0" width="78" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<text x="274.0" y="67.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">＋ 卡片</text>
+<text x="1292" y="67.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#68707F" xml:space="preserve">已保存</text>
+<g transform="translate(1313.00 55.00) scale(0.66667)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></g>
+<g transform="translate(1353.00 55.00) scale(0.66667)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5" />
+  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" /></g>
+<g transform="translate(1394.00 54.00) scale(0.75000)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" /></g>
+<g transform="translate(43 0) scale(1)">
+<path d="M402 432 C445.5 432 445.5 239 489 239" stroke="#A3A8B0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M489 239 L482 235 L482 243 Z" stroke="#A3A8B0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#A3A8B0" stroke-dasharray="none"/>
+<path d="M402 432 C445.5 432 445.5 432 489 432" stroke="#A3A8B0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M489 432 L482 428 L482 436 Z" stroke="#A3A8B0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#A3A8B0" stroke-dasharray="none"/>
+<path d="M402 432 C445.5 432 445.5 629 489 629" stroke="#A3A8B0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M489 629 L482 625 L482 633 Z" stroke="#A3A8B0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#A3A8B0" stroke-dasharray="none"/>
+<path d="M673 432 C713.0 432 713.0 354 753 354" stroke="#A3A8B0" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<path d="M753 354 L746 350 L746 358 Z" stroke="#A3A8B0" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#A3A8B0" stroke-dasharray="none"/>
+<path d="M673 432 C713.0 432 713.0 514 753 514" stroke="#EC4899" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="6 4"/>
+<path d="M753 514 L746 510 L746 518 Z" stroke="#EC4899" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" fill="#EC4899" stroke-dasharray="none"/>
+<rect x="218.0" y="401" width="184" height="62" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="234.0" cy="422" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(247.00 413.00) scale(0.75000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></g>
+<text x="273.0" y="426.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">Java 并发编程</text>
+<text x="273.0" y="449.38" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">学习路线</text>
+<rect x="489.0" y="208" width="184" height="62" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="505.0" cy="229" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(518.00 220.00) scale(0.75000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" /></g>
+<text x="544.0" y="233.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">线程基础</text>
+<text x="544.0" y="256.38" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">生命周期</text>
+<rect x="489.0" y="401" width="184" height="62" rx="10" fill="#FFFFFF" stroke="#111827" stroke-width="2" opacity="1" />
+<circle cx="505.0" cy="422" r="4.6" fill="#EC4899" stroke="none" stroke-width="1"/>
+<g transform="translate(518.00 413.00) scale(0.75000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></g>
+<text x="544.0" y="426.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">线程池</text>
+<text x="544.0" y="449.38" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">复用工作线程</text>
+<g transform="translate(632.50 438.50) scale(0.54167)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.234 20.252 21 12.3" />
+  <path d="m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486" /></g>
+<text x="652.0" y="449.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">3</text>
+<rect x="489.0" y="598" width="184" height="62" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="505.0" cy="619" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(518.00 610.00) scale(0.75000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1" />
+  <rect x="3" y="10" width="18" height="12" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 10 0v3" /></g>
+<text x="544.0" y="623.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">并发工具</text>
+<text x="544.0" y="646.38" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">锁与同步</text>
+<rect x="753.0" y="323" width="184" height="62" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="769.0" cy="344" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(782.00 335.00) scale(0.75000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" /></g>
+<text x="808.0" y="348.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">任务队列</text>
+<text x="808.0" y="371.38" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">缓存待执行任务</text>
+<rect x="753.0" y="483" width="184" height="62" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="769.0" cy="504" r="4.6" fill="#EC4899" stroke="none" stroke-width="1"/>
+<g transform="translate(782.00 495.00) scale(0.75000)" fill="none" stroke="#CC393C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m4.9 4.9 14.2 14.2" /></g>
+<text x="808.0" y="508.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">拒绝策略</text>
+<text x="808.0" y="531.38" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">处理过载</text>
+<rect x="412" y="318" width="67" height="22" rx="5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<text x="446" y="332.85" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">基础知识</text>
+<rect x="412" y="517" width="67" height="22" rx="5" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<text x="446" y="531.85" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">核心机制</text>
+</g>
+<g data-name="选择节点图标">
+<rect x="0" y="33" width="1440" height="827" rx="0" fill="#1C2330" stroke="none" stroke-width="0" opacity="0.16" />
+<rect x="393.0" y="154.5" width="654" height="567" rx="15" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" filter="url(#float)"/>
+<text x="419.0" y="197.50" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">选择节点图标</text>
+<g transform="translate(1010.00 175.50) scale(0.75000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></g>
+<text x="419.0" y="231.40" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">用于「线程池」，也可以从本机上传图标。</text>
+<line x1="393.0" y1="652.5" x2="1047.0" y2="652.5" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<rect x="937.0" y="671.5" width="86" height="32" rx="7" fill="#1D2129" stroke="none" stroke-width="1" opacity="1" />
+<text x="980.0" y="692.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#FFFFFF" xml:space="preserve">应用图标</text>
+<rect x="841.0" y="671.5" width="86" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<text x="884.0" y="692.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">取消</text>
+<text x="418.0" y="692.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">支持 PNG、JPG、WebP 和 SVG</text>
+</g>
+<rect x="419.0" y="247.5" width="483" height="34" rx="7" fill="#FFFFFF" stroke="#D4D8DE" stroke-width="1" opacity="1" />
+<g transform="translate(428.50 257.00) scale(0.62500)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" />
+  <path d="m21 21-4.3-4.3" /></g>
+<text x="453.0" y="269.40" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">搜索图标</text>
+<rect x="918.0" y="248.5" width="103" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<g transform="translate(928.50 257.00) scale(0.62500)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="17 8 12 3 7 8" />
+  <line x1="12" x2="12" y1="3" y2="15" /></g>
+<text x="979.5" y="269.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">上传</text>
+<rect x="419.0" y="304.5" width="600" height="30" rx="8" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<rect x="421.0" y="306.5" width="96" height="26" rx="6" fill="#FFFFFF" stroke="#DFE2E7" stroke-width="1" opacity="1" />
+<text x="469.0" y="324.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">全部</text>
+<text x="569.0" y="324.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">最近</text>
+<text x="669.0" y="324.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">收藏</text>
+<text x="769.0" y="324.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">开发</text>
+<text x="869.0" y="324.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">学习</text>
+<text x="969.0" y="324.05" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">Emoji</text>
+<rect x="423.0" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#1D2129" stroke-width="2" opacity="1" />
+<g transform="translate(436.00 370.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></g>
+<rect x="483.5" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(496.50 370.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5" />
+  <line x1="12" x2="20" y1="19" y2="19" /></g>
+<rect x="544.0" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(557.00 370.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6" />
+  <polyline points="8 6 2 12 8 18" /></g>
+<rect x="604.5" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(617.50 370.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15" />
+  <circle cx="18" cy="6" r="3" />
+  <circle cx="6" cy="18" r="3" />
+  <path d="M18 9a9 9 0 0 1-9 9" /></g>
+<rect x="665.0" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(678.00 370.50) scale(1.00000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5 8 15l2 2.5" />
+  <path d="m14 12.5 2 2.5-2 2.5" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></g>
+<rect x="725.5" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(738.50 370.50) scale(1.00000)" fill="none" stroke="#EC4899" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" /></g>
+<rect x="786.0" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(799.00 370.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" />
+  <path d="m7 16.5-4.74-2.85" />
+  <path d="m7 16.5 5-3" />
+  <path d="M7 16.5v5.17" />
+  <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" />
+  <path d="m17 16.5-5-3" />
+  <path d="m17 16.5 4.74-2.85" />
+  <path d="M17 16.5v5.17" />
+  <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" />
+  <path d="M12 8 7.26 5.15" />
+  <path d="m12 8 4.74-2.85" />
+  <path d="M12 13.5V8" /></g>
+<rect x="846.5" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(859.50 370.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" /></g>
+<rect x="907.0" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(920.00 370.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2" />
+  <rect width="6" height="6" x="9" y="9" rx="1" />
+  <path d="M15 2v2" />
+  <path d="M15 20v2" />
+  <path d="M2 15h2" />
+  <path d="M2 9h2" />
+  <path d="M20 15h2" />
+  <path d="M20 9h2" />
+  <path d="M9 2v2" />
+  <path d="M9 20v2" /></g>
+<rect x="967.5" y="357.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(980.50 370.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" /></g>
+<rect x="423.0" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(436.00 432.50) scale(1.00000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" /></g>
+<rect x="483.5" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(496.50 432.50) scale(1.00000)" fill="none" stroke="#EC4899" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M11 9h4a2 2 0 0 0 2-2V3" />
+  <circle cx="9" cy="9" r="2" />
+  <path d="M7 21v-4a2 2 0 0 1 2-2h4" />
+  <circle cx="15" cy="15" r="2" /></g>
+<rect x="544.0" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(557.00 432.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></g>
+<rect x="604.5" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(617.50 432.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14" />
+  <path d="M12 6v14" />
+  <path d="M8 8v12" />
+  <path d="M4 4v16" /></g>
+<rect x="665.0" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(678.00 432.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44" />
+  <path d="m13.56 11.747 4.332-.924" />
+  <path d="m16 21-3.105-6.21" />
+  <path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" />
+  <path d="m6.158 8.633 1.114 4.456" />
+  <path d="m8 21 3.105-6.21" />
+  <circle cx="12" cy="13" r="2" /></g>
+<rect x="725.5" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(738.50 432.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+  <path d="M22 10v6" />
+  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></g>
+<rect x="786.0" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(799.00 432.50) scale(1.00000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></g>
+<rect x="846.5" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(859.50 432.50) scale(1.00000)" fill="none" stroke="#EC4899" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" /></g>
+<rect x="907.0" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(920.00 432.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+  <path d="m14.5 12.5 2-2" />
+  <path d="m11.5 9.5 2-2" />
+  <path d="m8.5 6.5 2-2" />
+  <path d="m17.5 15.5 2-2" /></g>
+<rect x="967.5" y="419.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(980.50 432.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+  <path d="M9 18h6" />
+  <path d="M10 22h4" /></g>
+<rect x="423.0" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(436.00 494.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" /></g>
+<rect x="483.5" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(496.50 494.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8" />
+  <path d="M3 22h18" />
+  <path d="M14 22a7 7 0 1 0 0-14h-1" />
+  <path d="M9 14h2" />
+  <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+  <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /></g>
+<rect x="544.0" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(557.00 494.50) scale(1.00000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+  <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+  <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
+  <path d="M17.599 6.5a3 3 0 0 0 .399-1.375" />
+  <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />
+  <path d="M3.477 10.896a4 4 0 0 1 .585-.396" />
+  <path d="M19.938 10.5a4 4 0 0 1 .585.396" />
+  <path d="M6 18a4 4 0 0 1-1.967-.516" />
+  <path d="M19.967 17.484A4 4 0 0 1 18 18" /></g>
+<rect x="604.5" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(617.50 494.50) scale(1.00000)" fill="none" stroke="#EC4899" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="M18 17V9" />
+  <path d="M13 17V5" />
+  <path d="M8 17v-3" /></g>
+<rect x="665.0" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(678.00 494.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></g>
+<rect x="725.5" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(738.50 494.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2" />
+  <path d="M7 11v4a2 2 0 0 0 2 2h4" />
+  <rect width="8" height="8" x="13" y="13" rx="2" /></g>
+<rect x="786.0" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(799.00 494.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1" />
+  <rect x="2" y="16" width="6" height="6" rx="1" />
+  <rect x="9" y="2" width="6" height="6" rx="1" />
+  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+  <path d="M12 12V8" /></g>
+<rect x="846.5" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(859.50 494.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" /></g>
+<rect x="907.0" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(920.00 494.50) scale(1.00000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></g>
+<rect x="967.5" y="481.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(980.50 494.50) scale(1.00000)" fill="none" stroke="#EC4899" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4" />
+  <line x1="10" x2="3" y1="4" y2="4" />
+  <line x1="21" x2="12" y1="12" y2="12" />
+  <line x1="8" x2="3" y1="12" y2="12" />
+  <line x1="21" x2="16" y1="20" y2="20" />
+  <line x1="12" x2="3" y1="20" y2="20" />
+  <line x1="14" x2="14" y1="2" y2="6" />
+  <line x1="8" x2="8" y1="10" y2="14" />
+  <line x1="16" x2="16" y1="18" y2="22" /></g>
+<rect x="423.0" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(436.00 556.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+  <circle cx="12" cy="12" r="3" /></g>
+<rect x="483.5" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(496.50 556.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" />
+  <path d="M12 9v4l2 2" />
+  <path d="M5 3 2 6" />
+  <path d="m22 6-3-3" />
+  <path d="M6.38 18.7 4 21" />
+  <path d="M17.64 18.67 20 21" /></g>
+<rect x="544.0" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(557.00 556.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" /></g>
+<rect x="604.5" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(617.50 556.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0" />
+  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></g>
+<rect x="665.0" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(678.00 556.50) scale(1.00000)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1" />
+  <rect x="3" y="10" width="18" height="12" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 10 0v3" /></g>
+<rect x="725.5" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(738.50 556.50) scale(1.00000)" fill="none" stroke="#EC4899" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+  <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></g>
+<rect x="786.0" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(799.00 556.50) scale(1.00000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></g>
+<rect x="846.5" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(859.50 556.50) scale(1.00000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+  <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+  <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+  <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /></g>
+<rect x="907.0" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(920.00 556.50) scale(1.00000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></g>
+<rect x="967.5" y="543.5" width="50" height="50" rx="9" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<g transform="translate(980.50 556.50) scale(1.00000)" fill="none" stroke="#25B768" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></g>
+</svg>

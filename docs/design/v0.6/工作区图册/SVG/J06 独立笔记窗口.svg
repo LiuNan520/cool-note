@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" lang="zh-CN">
+ <defs>
+ <filter id="shadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#101828" flood-opacity=".12"/><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#101828" flood-opacity=".06"/></filter>
+ <filter id="float" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="24" flood-color="#101721" flood-opacity=".17"/></filter>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#D4D8E0"/></pattern>
+ </defs>
+<rect x="0" y="0" width="1440" height="860" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" opacity="1" />
+<g data-name="窗口">
+<rect x="0" y="0" width="1440" height="33" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="0" y1="32.5" x2="1440" y2="32.5" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="17" cy="16" r="6" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="37" cy="16" r="6" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="57" cy="16" r="6" fill="#28C840" stroke="none" stroke-width="1"/>
+<g transform="translate(90.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></g>
+<g transform="translate(132.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></g>
+<g transform="translate(161.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></g>
+<g transform="translate(1409.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" /></g>
+<text x="720" y="21.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">Cool Note</text>
+</g>
+<rect x="0" y="0" width="1440" height="33" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="0" y1="33" x2="1440" y2="33" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="17" cy="16" r="6" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="37" cy="16" r="6" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="57" cy="16" r="6" fill="#28C840" stroke="none" stroke-width="1"/>
+<text x="720" y="20.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">并发编程.md    —    学习笔记</text>
+<g transform="translate(20.50 61.50) scale(0.70833)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" />
+  <path d="M19 12H5" /></g>
+<text x="48" y="74.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">回到来源</text>
+<text x="1402" y="74.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#68707F" xml:space="preserve">即时渲染      ·      已保存</text>
+<text x="332" y="136.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">Java    /    并发编程</text>
+<text x="332" y="206.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">Java 并发编程</text>
+<text x="332" y="261.95" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">并发编程的核心，是让多个任务安全、高效地共享资源。</text>
+<text x="332" y="332.75" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">线程池</text>
+<text x="332" y="375.95" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">线程池复用已有线程，减少频繁创建和销毁线程的开销。</text>
+<g transform="translate(782.50 362.50) scale(0.62500)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></g>
+<text x="332" y="435.35" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">核心参数</text>
+<circle cx="341" cy="480" r="2.8" fill="#1D2129" stroke="none" stroke-width="1"/>
+<rect x="357" y="467" width="129.2" height="26" rx="5" fill="#F5F6F8" stroke="none" stroke-width="1" opacity="1" />
+<text x="364" y="485.60" font-family="'SFMono-Regular','Liberation Mono','PingFang SC','Noto Sans CJK SC',monospace" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">corePoolSize</text>
+<text x="497.2" y="485.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">核心线程数。</text>
+<circle cx="341" cy="521" r="2.8" fill="#1D2129" stroke="none" stroke-width="1"/>
+<rect x="357" y="508" width="158.0" height="26" rx="5" fill="#F5F6F8" stroke="none" stroke-width="1" opacity="1" />
+<text x="364" y="526.60" font-family="'SFMono-Regular','Liberation Mono','PingFang SC','Noto Sans CJK SC',monospace" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">maximumPoolSize</text>
+<text x="526.0" y="526.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">最大线程数。</text>
+<circle cx="341" cy="562" r="2.8" fill="#1D2129" stroke="none" stroke-width="1"/>
+<rect x="357" y="549" width="138.8" height="26" rx="5" fill="#F5F6F8" stroke="none" stroke-width="1" opacity="1" />
+<text x="364" y="567.60" font-family="'SFMono-Regular','Liberation Mono','PingFang SC','Noto Sans CJK SC',monospace" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">keepAliveTime</text>
+<text x="506.8" y="567.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">空闲线程存活时间。</text>
+<text x="332" y="629.35" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">创建线程池</text>
+<rect x="332" y="662" width="776" height="126" rx="7" fill="#F5F6F8" stroke="none" stroke-width="1" opacity="1" />
+<text x="353" y="691.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#68707F" xml:space="preserve">Java</text>
+<g transform="translate(1078.50 677.50) scale(0.62500)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></g>
+<text x="352" y="718.60" font-family="'SFMono-Regular','Liberation Mono','PingFang SC','Noto Sans CJK SC',monospace" font-size="16" font-weight="400" text-anchor="start" fill="#7867D9" xml:space="preserve">ExecutorService pool =</text>
+<text x="352" y="743.60" font-family="'SFMono-Regular','Liberation Mono','PingFang SC','Noto Sans CJK SC',monospace" font-size="16" font-weight="400" text-anchor="start" fill="#3976D2" xml:space="preserve">    Executors.newFixedThreadPool(4);</text>
+<text x="352" y="768.60" font-family="'SFMono-Regular','Liberation Mono','PingFang SC','Noto Sans CJK SC',monospace" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">pool.execute(task);</text>
+<rect x="0" y="834" width="1440" height="26" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" opacity="1" />
+<line x1="0" y1="834" x2="1440" y2="834" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<text x="16" y="851.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">已保存</text>
+<text x="1416" y="851.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#68707F" xml:space="preserve">Markdown      1,286 字      100%  ▾</text>
+</svg>

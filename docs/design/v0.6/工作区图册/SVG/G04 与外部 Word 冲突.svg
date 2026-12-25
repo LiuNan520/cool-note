@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" lang="zh-CN">
+ <defs>
+ <filter id="shadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#101828" flood-opacity=".12"/><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#101828" flood-opacity=".06"/></filter>
+ <filter id="float" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="24" flood-color="#101721" flood-opacity=".17"/></filter>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#D4D8E0"/></pattern>
+ </defs>
+<rect x="0" y="0" width="1440" height="860" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" opacity="1" />
+<g data-name="窗口">
+<rect x="0" y="0" width="1440" height="33" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="0" y1="32.5" x2="1440" y2="32.5" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="17" cy="16" r="6" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="37" cy="16" r="6" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="57" cy="16" r="6" fill="#28C840" stroke="none" stroke-width="1"/>
+<g transform="translate(90.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></g>
+<g transform="translate(132.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></g>
+<g transform="translate(161.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></g>
+<g transform="translate(1409.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" /></g>
+<text x="720" y="21.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">Cool Note</text>
+</g>
+<text x="34" y="76.95" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">外部修改    /    压测结果.docx</text>
+<rect x="1130" y="56.0" width="112" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<text x="1186.0" y="76.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">另存副本</text>
+<rect x="1253" y="56.0" width="126" height="32" rx="7" fill="#1D2129" stroke="none" stroke-width="1" opacity="1" />
+<text x="1316.0" y="76.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#FFFFFF" xml:space="preserve">保留双方</text>
+<g transform="translate(1401.50 64.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></g>
+<line x1="0" y1="110" x2="1440" y2="110" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<rect x="0" y="111" width="234" height="749" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="234" y1="111" x2="234" y2="860" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<text x="24" y="152.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">检测到两处修改</text>
+<line x1="34" y1="221" x2="34" y2="294" stroke="#D5D8DD" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="34" cy="215" r="5" fill="#FFFFFF" stroke="#68707F" stroke-width="1"/>
+<text x="54" y="207.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">本地未保存</text>
+<text x="54" y="233.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">14:32:18</text>
+<rect x="12" y="266" width="210" height="70" rx="8" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<circle cx="34" cy="300" r="5" fill="#EC4899" stroke="#EC4899" stroke-width="1"/>
+<text x="54" y="292.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">磁盘版本</text>
+<text x="54" y="318.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">14:32:26</text>
+<text x="24" y="498.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#EB831D" xml:space="preserve">自动保存已暂停。</text>
+<rect x="21" y="779.0" width="178" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<text x="110.0" y="799.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">加载磁盘版本</text>
+<rect x="234" y="111" width="603" height="48" rx="0" fill="#F5F6F8" stroke="none" stroke-width="1" opacity="1" />
+<text x="257" y="139.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">本地编辑内容</text>
+<rect x="234" y="159" width="603" height="701" rx="0" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<rect x="263" y="181" width="545" height="662" rx="0" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<text x="535" y="272.75" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="25" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">线程池压测报告</text>
+<text x="301" y="345.95" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="17" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">一、测试目的</text>
+<text x="305" y="390.60" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">对比不同线程池配置下的吞吐量和响应时间。</text>
+<text x="301" y="460.95" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="17" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">二、测试结果</text>
+<rect x="299.0" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="358.125" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">核心线程数</text>
+<rect x="417.25" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="476.375" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">并发数</text>
+<rect x="535.5" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="594.625" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">吞吐量 (QPS)</text>
+<rect x="653.75" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="712.875" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">平均耗时 (ms)</text>
+<rect x="299.0" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="358.125" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">4</text>
+<rect x="417.25" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="476.375" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">100</text>
+<rect x="535.5" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="594.625" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">1,820</text>
+<rect x="653.75" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="712.875" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">54.9</text>
+<rect x="299.0" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="358.125" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">8</text>
+<rect x="417.25" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="476.375" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">100</text>
+<rect x="535.5" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="594.625" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">2,650</text>
+<rect x="653.75" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="712.875" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">37.7</text>
+<rect x="299.0" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="358.125" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">16</text>
+<rect x="417.25" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="476.375" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">100</text>
+<rect x="535.5" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="594.625" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">2,580</text>
+<rect x="653.75" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="712.875" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">38.8</text>
+<rect x="298" y="695" width="475" height="40" rx="4" fill="#FFF0F6" stroke="none" stroke-width="1" opacity="1" />
+<text x="308" y="720.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">本轮建议继续测试高并发场景。</text>
+<text x="535" y="806.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">1</text>
+<rect x="837" y="111" width="603" height="48" rx="0" fill="#F5F6F8" stroke="none" stroke-width="1" opacity="1" />
+<text x="860" y="139.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">Microsoft Word 保存的内容</text>
+<rect x="837" y="159" width="603" height="701" rx="0" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<rect x="866" y="181" width="545" height="662" rx="0" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" />
+<text x="1138" y="272.75" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="25" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">线程池压测报告</text>
+<text x="904" y="345.95" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="17" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">一、测试目的</text>
+<text x="908" y="390.60" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="16" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">对比不同线程池配置下的吞吐量和响应时间。</text>
+<text x="904" y="460.95" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="17" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">二、测试结果</text>
+<rect x="902.0" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="961.125" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">核心线程数</text>
+<rect x="1020.25" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1079.375" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">并发数</text>
+<rect x="1138.5" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1197.625" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">吞吐量 (QPS)</text>
+<rect x="1256.75" y="497" width="118.25" height="36" rx="0" fill="#ECEEF1" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1315.875" y="520.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">平均耗时 (ms)</text>
+<rect x="902.0" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="961.125" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">4</text>
+<rect x="1020.25" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1079.375" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">100</text>
+<rect x="1138.5" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1197.625" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">1,820</text>
+<rect x="1256.75" y="533" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1315.875" y="556.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">54.9</text>
+<rect x="902.0" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="961.125" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">8</text>
+<rect x="1020.25" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1079.375" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">100</text>
+<rect x="1138.5" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1197.625" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">2,650</text>
+<rect x="1256.75" y="569" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1315.875" y="592.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">37.7</text>
+<rect x="902.0" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="961.125" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">16</text>
+<rect x="1020.25" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1079.375" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">100</text>
+<rect x="1138.5" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1197.625" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">2,580</text>
+<rect x="1256.75" y="605" width="118.25" height="36" rx="0" fill="#FFFFFF" stroke="#B9C1CC" stroke-width="0.8" opacity="1" />
+<text x="1315.875" y="628.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">38.8</text>
+<rect x="901" y="695" width="475" height="40" rx="4" fill="#EBF3FF" stroke="none" stroke-width="1" opacity="1" />
+<text x="911" y="720.25" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="15" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">当前配置在 8 个核心线程时吞吐量最高。</text>
+<text x="1138" y="806.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">1</text>
+<line x1="837" y1="111" x2="837" y2="860" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+</svg>

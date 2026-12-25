@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" lang="zh-CN">
+ <defs>
+ <filter id="shadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#101828" flood-opacity=".12"/><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#101828" flood-opacity=".06"/></filter>
+ <filter id="float" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="12" stdDeviation="24" flood-color="#101721" flood-opacity=".17"/></filter>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#D4D8E0"/></pattern>
+ </defs>
+<rect x="0" y="0" width="1440" height="860" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1" opacity="1" />
+<g data-name="窗口">
+<rect x="0" y="0" width="1440" height="33" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="0" y1="32.5" x2="1440" y2="32.5" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="17" cy="16" r="6" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="37" cy="16" r="6" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="57" cy="16" r="6" fill="#28C840" stroke="none" stroke-width="1"/>
+<g transform="translate(90.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></g>
+<g transform="translate(132.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></g>
+<g transform="translate(161.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></g>
+<g transform="translate(1409.50 7.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M15 3v18" /></g>
+<text x="720" y="21.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1D2129" xml:space="preserve">Cool Note</text>
+</g>
+<rect x="0" y="33" width="220" height="827" rx="0" fill="#FAFAFB" stroke="none" stroke-width="1" opacity="1" />
+<line x1="220" y1="33" x2="220" y2="860" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<g transform="translate(12.50 49.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></g>
+<text x="39" y="62.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">全部脑图</text>
+<rect x="9" y="78" width="202" height="33" rx="8" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<text x="20" y="98.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">Java 并发编程</text>
+<text x="20" y="134.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">JVM 内存模型</text>
+<text x="20" y="170.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">数据库索引</text>
+<text x="20" y="206.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">网络协议</text>
+<text x="20" y="242.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">＋ 新建脑图</text>
+<text x="19" y="838.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">«  收起</text>
+<rect x="221" y="33" width="1219" height="827" rx="0" fill="url(#dots)" stroke="none" stroke-width="1" opacity="1" />
+<rect x="235" y="47.0" width="78" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<text x="274.0" y="67.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">＋ 卡片</text>
+<text x="1292" y="67.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="end" fill="#68707F" xml:space="preserve">已保存</text>
+<g transform="translate(1313.00 55.00) scale(0.66667)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></g>
+<g transform="translate(1353.00 55.00) scale(0.66667)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5" />
+  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" /></g>
+<g transform="translate(1394.00 54.00) scale(0.75000)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" /></g>
+<line x1="314" y1="432" x2="1025" y2="432" stroke="#68707F" stroke-width="2" stroke-dasharray="none"/>
+<g transform="translate(1008.50 423.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></g>
+<line x1="340" y1="432" x2="340" y2="315" stroke="#68707F" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="340" cy="432" r="6" fill="#FFFFFF" stroke="#68707F" stroke-width="2"/>
+<rect x="264.0" y="295" width="152" height="40" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="280.0" cy="315" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(293.00 306.00) scale(0.75000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" /></g>
+<text x="319.0" y="319.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">线程基础</text>
+<text x="340" y="467.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">01</text>
+<line x1="500" y1="432" x2="500" y2="545" stroke="#68707F" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="500" cy="432" r="6" fill="#FFFFFF" stroke="#68707F" stroke-width="2"/>
+<rect x="424.0" y="525" width="152" height="40" rx="10" fill="#FFFFFF" stroke="#111827" stroke-width="2" opacity="1" />
+<circle cx="440.0" cy="545" r="4.6" fill="#EC4899" stroke="none" stroke-width="1"/>
+<g transform="translate(453.00 536.00) scale(0.75000)" fill="none" stroke="#7867D9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></g>
+<text x="479.0" y="549.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">线程池</text>
+<text x="500" y="403.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">02</text>
+<line x1="660" y1="432" x2="660" y2="315" stroke="#68707F" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="660" cy="432" r="6" fill="#FFFFFF" stroke="#68707F" stroke-width="2"/>
+<rect x="584.0" y="295" width="152" height="40" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="600.0" cy="315" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(613.00 306.00) scale(0.75000)" fill="none" stroke="#3976D2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01" />
+  <path d="M3 18h.01" />
+  <path d="M3 6h.01" />
+  <path d="M8 12h13" />
+  <path d="M8 18h13" />
+  <path d="M8 6h13" /></g>
+<text x="639.0" y="319.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">任务队列</text>
+<text x="660" y="467.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">03</text>
+<line x1="820" y1="432" x2="820" y2="545" stroke="#68707F" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="820" cy="432" r="6" fill="#FFFFFF" stroke="#68707F" stroke-width="2"/>
+<rect x="744.0" y="525" width="152" height="40" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="760.0" cy="545" r="4.6" fill="#EC4899" stroke="none" stroke-width="1"/>
+<g transform="translate(773.00 536.00) scale(0.75000)" fill="none" stroke="#CC393C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="m4.9 4.9 14.2 14.2" /></g>
+<text x="799.0" y="549.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">拒绝策略</text>
+<text x="820" y="403.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">04</text>
+<line x1="980" y1="432" x2="980" y2="315" stroke="#68707F" stroke-width="1" stroke-dasharray="none"/>
+<circle cx="980" cy="432" r="6" fill="#FFFFFF" stroke="#68707F" stroke-width="2"/>
+<rect x="904.0" y="295" width="152" height="40" rx="10" fill="#FFFFFF" stroke="#D9DCE1" stroke-width="1.15" opacity="1" />
+<circle cx="920.0" cy="315" r="4.6" fill="#25B768" stroke="none" stroke-width="1"/>
+<g transform="translate(933.00 306.00) scale(0.75000)" fill="none" stroke="#EB831D" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="16" r="1" />
+  <rect x="3" y="10" width="18" height="12" rx="2" />
+  <path d="M7 10V7a5 5 0 0 1 10 0v3" /></g>
+<text x="959.0" y="319.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">并发工具</text>
+<text x="980" y="467.20" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#68707F" xml:space="preserve">05</text>
+<rect x="1124" y="88" width="300" height="710" rx="12" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" opacity="1" filter="url(#shadow)"/>
+<text x="1143" y="121.60" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">自动布局</text>
+<g transform="translate(1394.00 108.00) scale(0.66667)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></g>
+<rect x="1145" y="153" width="256" height="34" rx="7" fill="#FFFFFF" stroke="#D4D8DE" stroke-width="1" opacity="1" />
+<text x="1157" y="174.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">整张脑图</text>
+<g transform="translate(1376.50 162.50) scale(0.62500)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></g>
+<g transform="translate(1156.50 222.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1" />
+  <rect x="2" y="16" width="6" height="6" rx="1" />
+  <rect x="9" y="2" width="6" height="6" rx="1" />
+  <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
+  <path d="M12 12V8" /></g>
+<text x="1184" y="235.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">左右发散</text>
+<g transform="translate(1156.50 276.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12h-8" />
+  <path d="M21 6H8" />
+  <path d="M21 18h-8" />
+  <path d="M3 6v4c0 1.1.9 2 2 2h3" />
+  <path d="M3 10v6c0 1.1.9 2 2 2h3" /></g>
+<text x="1184" y="289.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">向右逻辑图</text>
+<g transform="translate(1156.50 330.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H9" />
+  <path d="M21 18H7" />
+  <path d="M21 6H3" /></g>
+<text x="1184" y="343.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">向左逻辑图</text>
+<g transform="translate(1156.50 384.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <circle cx="18" cy="6" r="3" />
+  <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+  <path d="M12 12v3" /></g>
+<text x="1184" y="397.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">向下组织结构图</text>
+<g transform="translate(1156.50 438.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3" />
+  <circle cx="6" cy="6" r="3" />
+  <path d="M6 21V9a9 9 0 0 0 9 9" /></g>
+<text x="1184" y="451.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">向上组织结构图</text>
+<rect x="1143" y="479" width="262" height="44" rx="7" fill="#ECEEF1" stroke="none" stroke-width="1" opacity="1" />
+<g transform="translate(1156.50 492.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m18 8 4 4-4 4" />
+  <path d="M2 12h20" />
+  <path d="m6 8-4 4 4 4" /></g>
+<text x="1184" y="505.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#1D2129" xml:space="preserve">时间轴</text>
+<g transform="translate(1371.50 492.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></g>
+<g transform="translate(1156.50 546.50) scale(0.70833)" fill="none" stroke="#1D2129" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" />
+  <path d="M18 12v.5" />
+  <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" />
+  <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" />
+  <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" />
+  <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></g>
+<text x="1184" y="559.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#1D2129" xml:space="preserve">鱼骨图</text>
+<line x1="1145" y1="607" x2="1403" y2="607" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="none"/>
+<text x="1145" y="646.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">预览仅调整位置，原文保持不变。</text>
+<g transform="translate(1145.50 676.50) scale(0.70833)" fill="none" stroke="#68707F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></g>
+<text x="1173" y="689.90" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#68707F" xml:space="preserve">另存为具名布局</text>
+<rect x="1145" y="740.0" width="99" height="32" rx="7" fill="#FFFFFF" stroke="#D5D9DF" stroke-width="1" opacity="1" />
+<text x="1194.5" y="760.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#1D2129" xml:space="preserve">取消</text>
+<rect x="1254" y="740.0" width="148" height="32" rx="7" fill="#1D2129" stroke="none" stroke-width="1" opacity="1" />
+<text x="1328.0" y="760.55" font-family="Inter, -apple-system,'Liberation Sans','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#FFFFFF" xml:space="preserve">应用布局</text>
+</svg>
