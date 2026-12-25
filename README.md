@@ -2,6 +2,8 @@
 
 面向 Apple Silicon Mac 的本地笔记与脑图工具。项目目标是用真实的 Markdown、Word 和 TXT 文件写作，从脑图节点跳回原文，并离线管理历史和备份。
 
+[最新 Apple Silicon 加密安装包](https://github.com/LiuNan520/cool-note/tree/artifacts/latest) · [个人测试版安装、验证与更新说明](docs/engineering/安装与验证.md)
+
 ## 开发交接
 
 新会话先读 [START-HERE.md](START-HERE.md)，检查当前工作区和未提交改动，再从首个未完成的批次继续。第一次开发从 [M0 任务书](docs/architecture/M0.md) 开始。
