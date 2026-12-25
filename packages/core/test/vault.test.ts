@@ -157,3 +157,53 @@ test('稍后处理的旧草稿不会被新编辑会话的保存清除', () => {
   reopen()
   expect(lib.open({ ...header(), docId, writable: true }).draft?.content).toBe(save.content)
 })
+
+import { changeTree, historyList, historyRead, trashList } from '../src/tree'
+
+test('移动改名、访达改名、目录废纸篓与还原保留原 ID，重名不覆盖', () => {
+  const { save, docId, parentId } = init()
+  const { rev } = lib.save(save)
+  const move = { ...header(), id: docId, baseRev: rev, name: '改名.txt', parentId }
+  changeTree(lib, 'move', move)
+  expect(changeTree(lib, 'move', move).entry.id).toBe(docId)
+  expect(lib.entry(docId).path).toBe('Java/改名.txt')
+  renameSync(join(root, 'Java'), join(root, '课程'))
+  lib.scan()
+  expect(lib.entry(docId).path).toBe('课程/改名.txt')
+  expect(() => changeTree(lib, 'move', { ...header(), id: parentId, parentId, name: '循环', baseRev: lib.entry(parentId).rev })).toThrow('UNSAFE_PATH')
+  changeTree(lib, 'trash', { ...header(), id: parentId, baseRev: lib.entry(parentId).rev })
+  reopen()
+  expect(trashList(lib).items).toMatchObject([{ id: parentId, path: '课程' }])
+  expect(() => lib.entry(docId)).toThrow('NOT_FOUND')
+  mkdirSync(join(root, '课程'))
+  expect(() => changeTree(lib, 'restore', { ...header(), id: parentId })).toThrow('NAME_EXISTS')
+  changeTree(lib, 'restore', { ...header(), id: parentId, name: '课程 2' })
+  expect(lib.entry(docId).path).toBe('课程 2/改名.txt')
+  expect(readFileSync(lib.pathFor(docId), 'utf8')).toBe(save.content)
+  expect(historyRead(lib, docId, historyList(lib, docId).items[0].id)).toMatchObject({ content: '' })
+})
+
+test('纯逻辑脑图不被目录扫描清除，可移动至废纸篓和恢复', () => {
+  const id = 'map_' + randomUUID()
+  lib.db.prepare("INSERT INTO entries VALUES(?,?,?,?,'map',?,NULL,1,0,'live')").run(id, lib.rootId, '课程图', '课程图', id)
+  lib.scan()
+  expect(lib.entry(id).kind).toBe('map')
+  changeTree(lib, 'trash', { ...header(), id, baseRev: 1 })
+  expect(lib.list(lib.rootId).items).toHaveLength(0)
+  changeTree(lib, 'restore', { ...header(), id })
+  reopen()
+  expect(lib.list(lib.rootId).items[0].id).toBe(id)
+})
+
+test('关闭标签后新窗口获得租约，迟到关闭和旧窗口写入不会影响新会话', () => {
+  const { save, docId } = init()
+  const other = { ...header(), sessionId: randomUUID(), docId, writable: true }
+  expect(lib.open(other).readOnly).toBe(true)
+  const release = { ...header(), docId, leaseEpoch: save.leaseEpoch }
+  lib.releaseDocument(release)
+  const active = lib.open(other)
+  expect(active.readOnly).toBe(false)
+  expect(lib.releaseDocument(release).done).toBe(true)
+  expect(() => lib.save(save)).toThrow('LEASE_EXPIRED')
+  expect(lib.save({ ...save, sessionId: other.sessionId, leaseEpoch: active.leaseEpoch, diskToken: active.diskToken }).rev).toBe(2)
+})

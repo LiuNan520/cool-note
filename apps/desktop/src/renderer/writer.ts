@@ -14,6 +14,19 @@ export class Writer {
   draftError = ''
   drafted = -1
   private retry?: Pending
+  private exporter?: () => Promise<string>
+  private capturing?: Promise<boolean>
+  view?: {
+    find:()=>void
+    focus:()=>void
+    select:(range:{from:number; to:number})=>void
+    replace:(source:string)=>boolean
+    getText:()=>{content:string; from:number; to:number}|null
+  }
+  syncView?:()=>void
+  protectedReason=''
+  pinned = false
+  pendingRange?: {from:number;to:number}
   private saving?: Promise<boolean>
   private timeout?: ReturnType<typeof setTimeout>
   private draftTimer?: ReturnType<typeof setInterval>
@@ -27,15 +40,40 @@ export class Writer {
   }
   get dirty() { return this.editSeq !== this.committed }
   get status() {
+    if (this.protectedReason) return '原件受保护'
     if (this.problem) return '保存失败 · ' + reason(this.problem)
     if (this.doc.readOnly) return '只读'
     if (!this.dirty) return '已保存'
     if (this.saving && this.retry?.editSeq === this.editSeq) return '保存中'
     return '有未保存的修改'
   }
+  /** DOCX serialisation is asynchronous. Mark the edit dirty synchronously,
+   * before export starts, and discard any export overtaken by a new edit. */
+  changedBinary = (exporter: () => Promise<string>) => {
+    if (this.doc.readOnly || this.disposed) return
+    this.exporter = exporter
+    this.edited()
+  }
+  async capture(): Promise<boolean> {
+    while (this.exporter && !this.disposed) {
+      if (!this.capturing) {
+        const n = this.editSeq
+        this.capturing = this.exporter().then(data => {
+          if (n === this.editSeq) { this.content = data; this.exporter = undefined }
+          return true
+        }).catch(error=>{this.problem = error ?? {code:'INVALID_FORMAT'}; this.notify(); return false})
+          .finally(()=>{ this.capturing = undefined })
+      }
+      if (!await this.capturing) return false
+    }
+    return !this.disposed
+  }
   change = (content: string) => {
     if (this.doc.readOnly || this.disposed || content === this.content) return
     this.content = content
+    this.edited()
+  }
+  private edited() {
     this.editSeq++
     if (!this.draftTimer) this.draftTimer = setInterval(() => void this.draft(), 5000)
     clearTimeout(this.timeout)
@@ -55,6 +93,7 @@ export class Writer {
   }
   async draft() {
     if (this.disposed || !this.dirty || this.drafted === this.editSeq || this.drafting || this.composing) return
+    if (this.exporter && !await this.capture()) return
     this.drafting = true
     try {
       const saved = await call(window.coolNote.draft.put, this.payload())
@@ -65,10 +104,13 @@ export class Writer {
   }
   async flush(): Promise<boolean> {
     if (this.composing) return false
+    this.syncView?.()
+    if (this.protectedReason) return false
     clearTimeout(this.timeout)
     while (this.dirty && !this.disposed) {
-      if (this.composing || code(this.problem) === 'CONFLICT') return false
-      if (!this.saving) {
+      if (this.composing || this.protectedReason || code(this.problem) === 'CONFLICT') return false
+      if (this.exporter && !await this.capture()) return false
+      if (!this.saving && this.dirty) {
         this.saving = this.write().finally(() => { this.saving = undefined; this.notify() })
         this.notify()
       }
@@ -85,7 +127,7 @@ export class Writer {
       if (wasRetry) {
         const state = await call(window.coolNote.operation.status, { sessionId: this.sessionId, opId: request.opId })
         if (state.state === 'conflict') throw { code: 'CONFLICT' }
-        if (state.state === 'pending') throw { code: 'BUSY' }
+        // A pending operation can be resumed by replaying the same opId and payload.
         if (state.state === 'committed') receipt = state.receipt as SaveReceipt
       }
       receipt ??= await call(window.coolNote.document.save, request)
@@ -93,6 +135,7 @@ export class Writer {
           receipt.committedEditSeq !== request.editSeq || receipt.rev <= request.baseRev || !receipt.diskToken) {
         throw { code: 'OP_MISMATCH' }
       }
+      this.entry = {...this.entry,rev:receipt.rev}
       this.doc.rev = receipt.rev
       this.doc.diskToken = receipt.diskToken
       this.doc.content = request.content

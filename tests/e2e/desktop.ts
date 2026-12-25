@@ -18,11 +18,11 @@ export async function desktop(info: TestInfo) {
       args: [resolve('.'), '--user-data-dir=' + join(root, 'profile'), '--disable-gpu', '--disable-background-networking'],
       env, chromiumSandbox: process.platform !== 'linux', timeout: 20000
     })
+    page = await app.firstWindow()
     // Only automate the native chooser. Vault authorisation, preload, service and writes are real.
     await app.evaluate(({ dialog }, target) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] })
     }, vault)
-    page = await app.firstWindow()
     page.on('pageerror', e => { exceptions.push(e.message); console.warn(e.message) })
     page.on('request', req => { if (/^https?:/.test(req.url())) outgoing.push(new URL(req.url()).hostname) })
     await expect(page.getByTestId('create-vault')).toBeVisible()
@@ -48,8 +48,11 @@ export async function desktop(info: TestInfo) {
   async function close() {
     if (!app) return
     if (page && !page.isClosed()) await shot('last-screen').catch(()=>{})
-    const timer = setTimeout(() => app.process().kill('SIGKILL'), 5000)
-    try { await app.close() } finally { clearTimeout(timer) }
+    const child = app.process()
+    if (child.exitCode !== null || child.signalCode) return
+    const exited = new Promise<void>(resolve=>child.once('exit',()=>resolve()))
+    const timer = setTimeout(() => child.kill('SIGKILL'), 5000)
+    try { await app.close(); await exited } finally { clearTimeout(timer) }
   }
   return { start, close, click, create, add, vault, root, shot,
     get app(){return app}, get page(){return page}, exceptions, outgoing }

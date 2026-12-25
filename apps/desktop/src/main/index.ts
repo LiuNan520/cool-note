@@ -1,10 +1,14 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, utilityProcess } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell, net, protocol, session, utilityProcess } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { realpathSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { failure, schemas, success, type Method, type Reply, type VaultEvent } from '@cool-note/contracts'
+import { failure, schemas, success, type Method, type Reply, type VaultEvent, type VaultSession, type DataOf } from '@cool-note/contracts'
 import { errorCode, identity } from '../../../../packages/core/src/files'
+
+import { recent, remember, forget, authorize } from './recent'
+import { installMenu } from './menu'
+import { transfer } from '../../../../packages/extras/src/system'
 
 const origin = 'app://cool-note'
 const home = origin + '/index.html'
@@ -13,7 +17,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true,
 } }])
 type Grant = { id: string; mode: 'create' | 'open'; root: string; identity: string; expires: number }
-type Client = { win: BrowserWindow; grant?: Grant; sessionId?: string; closing?: string; opening?: boolean }
+type Client = { win: BrowserWindow; grant?: Grant; sessionId?: string; closing?: string; opening?: boolean; root?: string; identity?: string; initial?: DataOf<'system.initial'> }
 const clients = new Map<number, Client>()
 let service: Electron.UtilityProcess | undefined
 const pending = new Map<string, (reply?: Reply<Method>) => void>()
@@ -34,6 +38,7 @@ function localService() {
     for (const c of clients.values()) {
       if (c.sessionId) c.win.webContents.send('cool:event', { type: 'service-down', sessionId: c.sessionId, seq: 0 })
       c.sessionId = undefined
+      c.initial = undefined
     }
   })
   service = child
@@ -58,6 +63,28 @@ function trusted(event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) {
   const client = clients.get(event.sender.id)
   if (client && event.senderFrame === event.sender.mainFrame && event.senderFrame.url === home) return client
 }
+async function bind(client: Client, grant: Grant, requestId: string, name?: string) {
+  if (client.opening) return failure('vault.open', requestId, 'BUSY')
+  client.opening = true
+  try {
+    const req = { protocol: 1, requestId, mode: grant.mode, grantId: grant.id, name }
+    const res = await send('vault.open', req, grant)
+    if (res.ok && 'sessionId' in res.data) {
+      if (client.sessionId) service?.postMessage({ release: client.sessionId })
+      const session = res.data as VaultSession
+      client.sessionId = session.sessionId
+      client.initial = { session }
+      client.root = grant.root
+      client.identity = grant.identity
+      if (client.win.isDestroyed()) service?.postMessage({ release: client.sessionId })
+      else {
+        try { remember({ root: grant.root, identity: grant.identity, name: session.name, vaultId: session.vaultId }) }
+        catch { /* A recent-list failure does not revoke a live library. */ }
+      }
+    }
+    return res
+  } finally { client.opening = false }
+}
 function handle(method: Method) {
   ipcMain.handle('cool:' + method, async (event, input) => {
     const parsed = schemas[method].safeParse(input)
@@ -66,7 +93,22 @@ function handle(method: Method) {
     const client = trusted(event)
     if (!client) return failure(method, req.requestId, 'PERMISSION_DENIED')
     try {
-      if (method === 'vault.choose' && 'mode' in req) {
+      if (method === 'system.initial') return success(method, req.requestId, client.initial ?? {})
+      if (method === 'vault.recent') return success(method, req.requestId, {
+        items: recent().map(({ id, name }) => ({ id, name }))
+      })
+      if (method === 'vault.forget') {
+        forget(schemas[method].parse(input).id)
+        return success(method, req.requestId, { done: true })
+      }
+      if (method === 'vault.reopen') {
+        const id = schemas[method].parse(input).id
+        const selected = authorize(recent().find(v => v.id === id))
+        client.grant = undefined
+        return await bind(client, { ...selected, mode: 'open', expires: Date.now() + 5000 }, req.requestId)
+      }
+      if (method === 'vault.choose') {
+        const req = schemas[method].parse(input)
         client.grant = undefined
         const chosen = await dialog.showOpenDialog(client.win, {
           title: req.mode === 'create' ? '选择空文件夹新建笔记库' : '选择本地笔记库',
@@ -84,26 +126,30 @@ function handle(method: Method) {
         client.grant = undefined
         if (!grant || grant.mode !== req.mode || grant.id !== req.grantId || Date.now() >= grant.expires)
           return failure(method, req.requestId, 'PERMISSION_DENIED')
-        if (client.opening) return failure(method, req.requestId, 'BUSY')
-        client.opening = true
-        try {
-          const res = await send(method, req, grant)
-          if (res.ok && 'sessionId' in res.data) {
-            if (client.sessionId) service?.postMessage({ release: client.sessionId })
-            client.sessionId = res.data.sessionId
-            if (client.win.isDestroyed()) service?.postMessage({ release: client.sessionId })
-          }
-          return res
-        } finally { client.opening = false }
+        return await bind(client, grant, req.requestId, req.name)
       }
+      if (method === 'transfer.restore') return await transfer(client.win, method, req)
       if (!('sessionId' in req) || req.sessionId !== client.sessionId || client.opening)
         return failure(method, req.requestId, 'LEASE_EXPIRED')
-      return await send(method, req)
+      if (method.startsWith('transfer.')) {
+        if (!client.root || identity(client.root) !== client.identity) return failure(method, req.requestId, 'OFFLINE')
+        return await transfer(client.win, method, req, client.root)
+      }
+      const res = await send(method, req)
+      if (res.ok && method === 'system.reveal' && 'filePath' in res.data) {
+        shell.showItemInFolder(String(res.data.filePath))
+        return success(method, req.requestId, { done: true })
+      }
+      if (res.ok && method === 'system.newWindow' && 'session' in res.data) {
+        newWindow(res.data as DataOf<'system.initial'>, client)
+        return success(method, req.requestId, { done: true })
+      }
+      return res
     } catch (error) { return failure(method, req.requestId, errorCode(error)) }
   })
 }
 
-function newWindow() {
+function newWindow(initial?: DataOf<'system.initial'>, parent?: Client) {
   const win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 820, minHeight: 540,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
@@ -112,7 +158,7 @@ function newWindow() {
       nodeIntegration: false, spellcheck: false, webviewTag: false }
   })
   const id = win.webContents.id
-  const client: Client = { win }
+  const client: Client = { win, initial, sessionId: initial?.session?.sessionId, root: parent?.root, identity: parent?.identity }
   clients.set(id, client)
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', event => event.preventDefault())
@@ -163,15 +209,7 @@ else {
       if (allow === true) client.win.destroy()
       else quitting = false
     })
-    Menu.setApplicationMenu(Menu.buildFromTemplate([
-      ...(process.platform === 'darwin' ? [{ role: 'appMenu' as const }] : []),
-      { label: '文件', submenu: [
-        { label: '新建窗口', accelerator: 'CommandOrControl+Shift+N', click: newWindow },
-        { label: '关闭窗口', role: 'close', accelerator: 'CommandOrControl+Shift+W' }
-      ] },
-      { role: 'editMenu', label: '编辑' },
-      { role: 'windowMenu', label: '窗口' }
-    ]))
+    installMenu(() => newWindow())
     newWindow()
   })
 }

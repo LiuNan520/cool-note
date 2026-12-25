@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { graphSchema, type Graph } from './graph'
+export * from './graph'
 
 export const PROTOCOL = 1 as const
 const id = z.string().min(1).max(160).regex(/^[a-zA-Z0-9_-]+$/)
@@ -13,11 +15,41 @@ const write = session.extend({ opId: id })
 const edit = write.extend({ docId: id, baseRev: seq, leaseEpoch: seq, editSeq: seq, content: text })
 
 export const schemas = {
+  'system.initial': base,
+  'system.newWindow': session.extend({ id: id.optional() }),
+  'system.reveal': session.extend({ id }),
+  'vault.recent': base,
+  'vault.reopen': base.extend({ id }),
+  'vault.forget': base.extend({ id }),
+  'tree.move': write.extend({ id, baseRev: seq, parentId: id, name }),
+  'tree.trash': write.extend({ id, baseRev: seq }),
+  'tree.trashList': session,
+  'tree.restore': write.extend({ id, parentId: id.optional(), name: name.optional() }),
+  'history.list': session.extend({ docId: id }),
+  'history.read': session.extend({ docId: id, id }),
+  'attachment.put': write.extend({ docId: id, name, content: text }),
+  'attachment.read': session.extend({ docId: id, path: z.string().min(1).max(1024) }),
+  'library.catalog': session,
+  'library.text': session.extend({ id }),
+  'library.map': session.extend({ id, version: id.optional() }),
+  'library.create': write.extend({ parentId: id, name, graph: graphSchema }),
+  'library.save': write.extend({ id, baseRev: seq, graph: graphSchema }),
+  'library.mark': write.extend({ id, favorite: z.boolean().optional(), tags: z.array(name).max(100).optional(), visited: z.boolean().optional() }),
+  'library.search': session.extend({ query: z.string().max(1024), quick: z.boolean(), offset: seq.optional() }),
+  'library.smart': write.extend({ name, query: z.string().max(1024).nullable() }),
+  'library.check': session,
+  'library.import': write.extend({ parentId: id, maps: z.array(z.object({ name, graph: graphSchema })).min(1).max(100) }),
+  'transfer.backup': write.extend({ includeTrash: z.boolean() }),
+  'transfer.restore': base.extend({ opId: id }),
+  'transfer.import': session,
+  'transfer.export': write.extend({ name, format: z.enum(['svg','png','jpg','json','md','txt','xmind','pdf']), data: text }),
+  'transfer.print': session,
   'vault.choose': base.extend({ mode }),
   'vault.open': base.extend({ grantId: id, mode, name: name.optional() }),
   'tree.listChildren': session.extend({ parentId: id, cursor: z.string().max(160).optional() }),
   'tree.create': write.extend({ parentId: id, name, kind }),
-  'document.open': session.extend({ docId: id, writable: z.boolean() }),
+  'document.open': session.extend({ docId: id, writable: z.boolean(), encoding: z.enum(['GB18030','UTF-8']).optional() }),
+  'document.release': write.extend({docId:id, leaseEpoch:seq}),
   'document.save': edit.extend({ diskToken: z.string().min(1).max(256) }),
   'document.saveCopy': write.extend({ docId: id, parentId: id, name, content: text }),
   'draft.put': edit,
@@ -76,12 +108,56 @@ export interface VaultEvent {
   entityId?: string
   rev?: number
 }
+export interface CatalogItem extends Entry {
+  favorite: boolean
+  tags: string[]
+  visited: number
+  modifiedAt: number
+}
+export interface SearchHit {
+  entry: CatalogItem
+  snippet: string
+  count: number
+  start?: number
+  end?: number
+  nodeId?: string
+}
 export interface Results {
+  'library.catalog': { items: CatalogItem[]; smart: { name:string; query:string }[] }
+  'library.text': { entry:Entry; content:string }
+  'library.map': { entry: Entry; graph: Graph; versions:{id:string;rev:number;createdAt:number}[] }
+  'library.create': { entry: Entry }
+  'library.save': { entry: Entry }
+  'library.mark': { done:boolean }
+  'library.search': { items: SearchHit[]; total: number; failed: number }
+  'library.smart': { done:boolean }
+  'library.check': { files:number; maps:number; broken:string[]; ok:boolean }
+  'library.import': { entries: Entry[] }
+  'transfer.backup': { count: number; bytes:number }
+  'transfer.restore': { count: number }
+  'transfer.import': { name: string; data:string }
+  'transfer.export': { done:boolean }
+  'transfer.print': { done:boolean }
+  'system.initial': { session?: VaultSession; id?: string; entry?: Entry }
+  'system.newWindow': { done: boolean }
+  'system.reveal': { done: boolean }
+  'vault.recent': { items: { id: string; name: string }[] }
+  'vault.reopen': VaultSession
+  'vault.forget': { done: boolean }
+  'tree.move': { entry: Entry }
+  'tree.trash': { id: string }
+  'tree.trashList': { items: Entry[] }
+  'tree.restore': { entry: Entry }
+  'history.list': { items: { id: string; rev: number; createdAt: number; name?: string | null }[] }
+  'history.read': { content: string }
+  'attachment.put': { path: string }
+  'attachment.read': { mime: string; content: string }
   'vault.choose': { grantId: string; displayName: string }
   'vault.open': VaultSession
   'tree.listChildren': { items: Entry[]; nextCursor?: string | null }
   'tree.create': { entry: Entry; parentRev: number; diskToken?: string }
   'document.open': OpenedDocument
+  'document.release': {done:boolean}
   'document.save': SaveReceipt
   'document.saveCopy': { entry: Entry; receipt: SaveReceipt }
   'draft.put': { editSeq: number; savedAt: number }
@@ -119,6 +195,11 @@ type Group<G extends string> = {
     (request: RequestOf<M>) => Promise<Reply<M>>
 }
 export interface Bridge {
+  library: Group<'library'>
+  transfer: Group<'transfer'>
+  attachment: Group<'attachment'>
+  history: Group<'history'>
+  system: Group<'system'> & { onCommand(listener:(command:string)=>void): () => void }
   vault: Group<'vault'>
   tree: Group<'tree'>
   document: Group<'document'>

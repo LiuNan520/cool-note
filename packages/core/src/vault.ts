@@ -5,9 +5,11 @@ import type { DataOf, Draft, Entry, OpenedDocument, RequestOf, SaveReceipt, Vaul
 import { openCatalog, openDrafts, transaction } from './database'
 import { fail, hash, identity, isInternal, key, prepareRoot, readBytes, safeName, syncDirectory, validateDirectory, writeNew } from './files'
 import { decode, encode } from './text'
+import { blankDocx, encodeWord, openWord } from './word'
+import { setupTree } from './tree'
 
 type Row = Omit<Entry, 'path'> & { diskId: string; digest: string | null; modifiedAt: number }
-type Lease = { sessionId: string; epoch: number; token: string; digest: string; diskId: string; editSeq: number; kind: Entry['kind']; draftSource?: string }
+type Lease = { sessionId: string; epoch: number; token: string; digest: string; diskId: string; editSeq: number; kind: Entry['kind']; draftSource?: string; encoding: string }
 type Save = RequestOf<'document.save'>
 type Create = RequestOf<'tree.create'> | RequestOf<'document.saveCopy'>
 type Intent = {
@@ -50,6 +52,7 @@ export class Vault {
     let drafts
     try {
       this.drafts = drafts = openDrafts(dataDir, hash([this.vaultId, this.rootIdentity].join('/')))
+      setupTree(this)
       this.recover()
       this.scan()
     } catch (e) {
@@ -62,6 +65,19 @@ export class Vault {
   close() { this.drafts.close(); this.db.close() }
   release(sessionId: string) {
     for (const [id, lease] of this.leases) if (lease.sessionId === sessionId) this.leases.delete(id)
+  }
+  releaseDocument(req: RequestOf<'document.release'>) {
+    const signature = hash(JSON.stringify(['document.release', req.docId, req.sessionId, req.leaseEpoch]))
+    const prior = this.operation(req.opId)
+    if (prior && prior.fingerprint !== signature) fail('OP_MISMATCH')
+    if (!prior) {
+      const lease = this.leases.get(req.docId)
+      if (!lease || lease.sessionId !== req.sessionId || lease.epoch !== req.leaseEpoch) fail('LEASE_EXPIRED')
+      this.db.prepare("INSERT INTO journal(opId,fingerprint,state,receipt) VALUES(?,?,'committed',?)")
+        .run(req.opId, signature, JSON.stringify({ done: true }))
+      this.leases.delete(req.docId)
+    }
+    return { done: true }
   }
   get seq() { return Number(this.db.prepare('SELECT seq FROM vault').get()!.seq) }
   bump() { this.db.exec('UPDATE vault SET seq=seq+1'); return this.seq }
@@ -108,12 +124,12 @@ export class Vault {
     if (this.row(id).kind !== 'folder') fail('UNSAFE_PATH')
     return this.pathFor(id)
   }
-  private nameKey(name: string) { return this.caseInsensitive ? key(name) : name.normalize('NFC') }
+  nameKey(name: string) { return this.caseInsensitive ? key(name) : name.normalize('NFC') }
 
   scan() {
     this.checkRoot()
     const seen = new Set<string>([this.rootId])
-    const existing = this.db.prepare("SELECT * FROM entries WHERE state='live' AND parentId IS NOT NULL").all() as Row[]
+    const existing = this.db.prepare("SELECT * FROM entries WHERE state='live' AND parentId IS NOT NULL AND kind<>'map'").all() as Row[]
     const byId = new Map(existing.map(r => [r.diskId, r]))
     const changes: Row[] = []
     const pending = [{ path: this.root, parentId: this.rootId }]
@@ -170,19 +186,20 @@ export class Vault {
 
   open(req: RequestOf<'document.open'>): OpenedDocument {
     const row = this.row(req.docId)
-    if (row.kind !== 'txt' && row.kind !== 'md') fail('INVALID_FORMAT')
+    if (row.kind !== 'txt' && row.kind !== 'md' && row.kind !== 'docx') fail('INVALID_FORMAT')
     const path = this.pathFor(row.id)
     const { bytes, digest, diskId, time, mode } = readBytes(path)
-    const text = decode(bytes)
+    const requested = 'encoding' in req && typeof req.encoding === 'string' ? req.encoding : undefined
+    const { protected: protectedFile, ...text } = row.kind === 'docx' ? openWord(bytes) : { ...decode(bytes, requested), protected: false }
     if (row.digest && row.digest !== digest) {
       row.rev++
       this.bump()
     }
     this.db.prepare('UPDATE entries SET digest=?,modifiedAt=?,rev=? WHERE id=?').run(digest, time, row.rev, row.id)
     const held = this.leases.get(row.id)
-    let readOnly = !req.writable || !(mode & 0o222) || Boolean(held && held.sessionId !== req.sessionId)
+    let readOnly = protectedFile || (text.encoding === 'GB18030' && !requested) || !req.writable || !(mode & 0o222) || Boolean(held && held.sessionId !== req.sessionId)
     try { accessSync(path, constants.W_OK) } catch { readOnly = true }
-    const lease: Lease = { sessionId: req.sessionId, epoch: randomInt(1, 2 ** 46), token: randomUUID(), digest, diskId, editSeq: -1, kind: row.kind }
+    const lease: Lease = { sessionId: req.sessionId, epoch: randomInt(1, 2 ** 46), token: randomUUID(), digest, diskId, editSeq: -1, kind: row.kind, encoding: text.encoding }
     const latest = this.drafts.prepare('SELECT baseRev,editSeq,savedAt,content FROM drafts WHERE docId=? ORDER BY savedAt DESC,rowid DESC LIMIT 1')
     let draft = latest.get(row.id) as Draft | undefined
     // A replacing editor may have created a new file identity. Offer a detached
@@ -201,6 +218,9 @@ export class Vault {
     if (!readOnly) this.leases.set(row.id, lease)
     return { docId: row.id, kind: row.kind, rev: row.rev, diskToken: lease.token, leaseEpoch: lease.epoch,
       readOnly, ...text, draft: draft ?? null }
+  }
+  checkWriter(docId: string, sessionId: string) {
+    if (this.leases.get(docId)?.sessionId !== sessionId) fail('LEASE_EXPIRED')
   }
   private requireLease(req: Save | RequestOf<'draft.put'>) {
     const lease = this.leases.get(req.docId)
@@ -257,7 +277,7 @@ export class Vault {
     if (disk.diskId !== lease.diskId || disk.digest !== lease.digest) fail('CONFLICT')
     if (!(disk.mode & 0o222)) fail('READ_ONLY')
     accessSync(path, constants.W_OK)
-    const bytes = encode(req.content, decode(disk.bytes).encoding)
+    const bytes = row.kind === 'docx' ? encodeWord(req.content, disk.bytes) : encode(req.content, lease.encoding)
     this.putDraft(req, Date.now())
     this.keepVersion(disk.digest, disk.bytes)
     return this.prepare(req, {
@@ -272,13 +292,15 @@ export class Vault {
     const source = 'docId' in req ? this.leases.get(req.docId) : undefined
     const owner = source?.sessionId === req.sessionId ? source : undefined
     const kind = 'kind' in req ? req.kind : owner?.kind ?? this.row(req.docId).kind
-    if (kind !== 'txt' && kind !== 'md' && kind !== 'folder') fail('INVALID_FORMAT')
+    if (kind !== 'txt' && kind !== 'md' && kind !== 'folder' && kind !== 'docx') fail('INVALID_FORMAT')
     const parent = this.folderPath(req.parentId)
     let name = safeName(req.name.trim())
     if (kind !== 'folder' && !name.toLowerCase().endsWith('.' + kind)) name = safeName(name + '.' + kind)
     if (name.startsWith('.')) fail('UNSAFE_PATH')
     if (readdirSync(parent).some(n => this.nameKey(n) === this.nameKey(name))) fail('NAME_EXISTS')
-    const bytes = encode('content' in req ? req.content : '')
+    const bytes = kind === 'docx'
+      ? ('content' in req ? encodeWord(req.content) : blankDocx())
+      : encode('content' in req ? req.content : '')
     const result = this.prepare(req, {
       opId: req.opId, type: 'kind' in req ? 'create' : 'copy', kind, parentId: req.parentId,
       id: randomUUID(), name, stage: randomUUID(), expected: hash(bytes), diskToken: randomUUID(),
@@ -384,7 +406,7 @@ export class Vault {
     this.db.prepare('UPDATE journal SET intent=NULL WHERE opId=?').run(intent.opId)
   }
   private recover() {
-    for (const op of this.db.prepare("SELECT * FROM journal WHERE intent IS NOT NULL AND state!='conflict'").all() as Journal[]) {
+    for (const op of this.db.prepare("SELECT * FROM journal WHERE intent IS NOT NULL AND state IN ('prepared','committed')").all() as Journal[]) {
       const intent: Intent = JSON.parse(op.intent)
       if (op.state === 'committed') { this.settle(intent); continue }
       const path = join(this.folderPath(intent.parentId), safeName(intent.name))

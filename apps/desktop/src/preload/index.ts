@@ -40,4 +40,9 @@ const events: Bridge['events'] = {
 const lifecycle: Bridge['lifecycle'] = {
   onClose(listener) { guards.add(listener); return () => { guards.delete(listener) } }
 }
-contextBridge.exposeInMainWorld('coolNote', { ...calls, events, lifecycle })
+const onCommand: Bridge['system']['onCommand'] = listener => {
+  const handler = (_event: Electron.IpcRendererEvent, command: string) => listener(command)
+  ipcRenderer.on('cool:command', handler)
+  return () => { ipcRenderer.removeListener('cool:command', handler) }
+}
+contextBridge.exposeInMainWorld('coolNote', { ...calls, system: { ...calls.system, onCommand }, events, lifecycle })

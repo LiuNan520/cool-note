@@ -4,6 +4,9 @@ import { failure, schemas, success, type Method, type VaultEvent } from '@cool-n
 import { Vault } from '../../../../packages/core/src/vault'
 import { errorCode, fail, identity } from '../../../../packages/core/src/files'
 
+import { changeTree, historyList, historyRead, trashList } from '../../../../packages/core/src/tree'
+import { extend } from '../../../../packages/extras/src/extension'
+import { putAttachment, readAttachment } from '../../../../packages/core/src/attachments'
 const port = process.parentPort
 type Library = { vault: Vault; watcher?: FSWatcher; timer?: NodeJS.Timeout }
 const sessions = new Map<string, Library>()
@@ -60,19 +63,44 @@ function execute({ method, input, grant }: Call) {
       sessions.set(sessionId, lib)
       return success(method, req.requestId, lib.vault.session(sessionId))
     }
-    if (!('sessionId' in req)) fail('PERMISSION_DENIED')
-    const lib = sessions.get(req.sessionId)
+    if (!('sessionId' in req) || typeof req.sessionId !== 'string') fail('PERMISSION_DENIED')
+    const owner = req.sessionId
+    const lib = sessions.get(owner)
     if (!lib) fail('LEASE_EXPIRED')
     const { vault } = lib
     vault.checkRoot()
     const before = vault.seq
     const dispatch = () => {
+      if (method.startsWith('library.')) return extend(vault, method, req)
       switch (method) {
+        case 'system.reveal': {
+          const entry = vault.entry(schemas[method].parse(input).id)
+          return { done: true, filePath: vault.pathFor(entry.kind === 'map' ? entry.parentId! : entry.id) }
+        }
+        case 'system.newWindow': {
+          const id = schemas[method].parse(input).id
+          const entry = id ? vault.entry(id) : undefined
+          const session = vault.session(randomUUID())
+          sessions.set(session.sessionId, lib)
+          return { session, entry, id, done: true }
+        }
+        case 'attachment.read': return readAttachment(vault, schemas[method].parse(input))
+        case 'attachment.put': return putAttachment(vault, schemas[method].parse(input))
+        case 'tree.move': return changeTree(vault, 'move', schemas[method].parse(input))
+        case 'tree.restore': return changeTree(vault, 'restore', schemas[method].parse(input))
+        case 'tree.trash': return changeTree(vault, 'trash', schemas[method].parse(input))
+        case 'tree.trashList': return trashList(vault)
+        case 'history.list': return historyList(vault, schemas[method].parse(input).docId)
+        case 'history.read': {
+          const r = schemas[method].parse(input)
+          return historyRead(vault, r.docId, r.id)
+        }
         case 'tree.listChildren': {
           const r = schemas[method].parse(input)
           return vault.list(r.parentId, r.cursor)
         }
         case 'tree.create': case 'document.saveCopy': return vault.create(schemas[method].parse(input))
+        case 'document.release': return vault.releaseDocument(schemas[method].parse(input))
         case 'document.open': return vault.open(schemas[method].parse(input))
         case 'document.save': return vault.save(schemas[method].parse(input))
         case 'draft.put': return vault.draft(schemas[method].parse(input))
@@ -86,13 +114,13 @@ function execute({ method, input, grant }: Call) {
       }
     }
     const data = dispatch()
-    if (vault.seq !== before) broadcast(lib, { type: 'changed', origin: req.sessionId,
-      opId: 'opId' in req ? req.opId : undefined, entityId: 'docId' in req ? req.docId : undefined })
+    if (vault.seq !== before) broadcast(lib, { type: 'changed', origin: owner,
+      opId: 'opId' in req && typeof req.opId === 'string' ? req.opId : undefined, entityId: 'docId' in req && typeof req.docId === 'string' ? req.docId : undefined })
     return success(method, req.requestId, data)
   } catch (error) {
     const code = errorCode(error)
     return failure(method, req.requestId, code, {
-      entityId: 'docId' in req ? req.docId : undefined, actions: code === 'CONFLICT' ? ['saveCopy', 'reload'] : undefined
+      entityId: 'docId' in req && typeof req.docId === 'string' ? req.docId : undefined, actions: code === 'CONFLICT' ? ['saveCopy', 'reload'] : undefined
     })
   }
 }

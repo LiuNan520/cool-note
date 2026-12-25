@@ -144,3 +144,26 @@ kbd {font-family:inherit;margin-left:auto}
 .plain-editor .cm-button {background:var(--bg);border-color:var(--line);border-radius:6px;padding:4px 8px;color:var(--fg)}
 .plain-editor .cm-searchMatch {background:#f7ce695e}
 .plain-editor .cm-searchMatch-selected {background:#efae31aa}
+[hidden] {display:none!important}
+.recent-item {padding:8px 0;border-bottom:1px solid var(--line)}
+.recent-item .grow {min-height:57px;justify-content:flex-start;gap:18px}
+.recent-item .lucide-layers {width:23px;height:23px}
+.sidebar {position:relative}
+.sidebar>button {flex:none}
+.sidebar .quick {background:var(--bg);border:1px solid var(--line);margin-bottom:10px;color:var(--muted)}
+.sidebar .quick:hover {background:var(--hover)}
+.panes {flex:1;display:flex;min-height:0;min-width:0}
+.panes.vertical {flex-direction:column}
+.pane {min-width:0;overflow:hidden}
+.resize-tree,.resize-split {cursor:col-resize;user-select:none;z-index:4;touch-action:none}
+.resize-tree {position:absolute;width:6px;right:-3px;top:0;bottom:0}
+.resize-split {order:1;flex:0 0 5px;margin-inline:-2px;background:linear-gradient(to right,transparent 2px,var(--line) 2px,var(--line) 3px,transparent 3px)}
+.vertical .resize-split {cursor:row-resize;margin:-2px 0;background:linear-gradient(transparent 2px,var(--line) 2px,var(--line) 3px,transparent 3px)}
+.resize-tree:hover,.resize-split:hover {background:var(--focus);opacity:.35}
+.dialog.settings .fields {gap:10px;max-height:calc(88vh - 148px);overflow:auto}
+.dialog .fields .pref {display:flex;align-items:center;justify-content:space-between;height:43px;border-bottom:1px solid var(--line);color:var(--fg)}
+.dialog .fields .pref input {width:auto}
+.dialog .fields .pref input[type=checkbox] {width:16px;height:16px}
+:root[data-reduced=true] * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){* {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-height:660px){.sidebar>button {height:26px}.sidebar .quick {margin-bottom:3px}.sidebar .vault{height:29px;margin:0}.tree {margin-block:3px}}

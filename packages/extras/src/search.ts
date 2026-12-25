@@ -1,0 +1,110 @@
+import { DatabaseSync } from 'node:sqlite'
+import { existsSync } from 'node:fs'
+import { join, dirname, parse } from 'node:path'
+import { pinyin } from 'pinyin-pro'
+import type { CatalogItem, Entry, Graph, RequestOf, SearchHit } from '@cool-note/contracts'
+import type { Vault } from '../../core/src/vault'
+import { readBytes, fail } from '../../core/src/files'
+import { decode } from '../../core/src/text'
+import { docxText } from '../../core/src/word'
+
+export function contentOf(v:Vault,entry:Entry):string {
+  if(entry.kind==='folder'||entry.kind==='map')fail('INVALID_FORMAT')
+  const {bytes}=readBytes(v.pathFor(entry.id))
+  if(entry.kind==='docx')return docxText(bytes)
+  return decode(bytes).content.replace(/\r\n?/g,'\n')
+}
+
+type Block={body:string; nodeId?:string}
+class Index {
+  db=new DatabaseSync(':memory:')
+  version=new Map<string,number>()
+  errors=new Set<string>()
+  spelling=new Map<string,string>()
+  constructor(){
+    this.db.exec("CREATE VIRTUAL TABLE docs USING fts5(id UNINDEXED, nodeId UNINDEXED, body, tokenize='trigram')")
+  }
+  update(v:Vault,items:CatalogItem[]){
+    const del=this.db.prepare('DELETE FROM docs WHERE id=?')
+    const add=this.db.prepare('INSERT INTO docs VALUES(?,?,?)')
+    const live=new Set(items.map(i=>i.id))
+    for(const id of this.version.keys())if(!live.has(id)){
+      this.version.delete(id);this.errors.delete(id);del.run(id)
+    }
+    for(const item of items){
+      if(this.version.get(item.id)===item.rev)continue
+      del.run(item.id)
+      if(item.kind==='folder')continue
+      try{
+        if(item.kind==='map'){
+          const graph=JSON.parse(String(v.db.prepare('SELECT body FROM maps WHERE id=?').get(item.id)?.body)) as Graph
+          for(const n of graph.nodes) add.run(item.id,n.id,[n.name,n.note,n.description,...n.tags].join('\n'))
+        } else add.run(item.id,null,contentOf(v,item))
+        this.errors.delete(item.id)
+      } catch{this.errors.add(item.id)}
+      this.version.set(item.id,item.rev)
+    }
+  }
+  matchName(name:string,query:string) {
+    if(name.toLowerCase().includes(query))return true
+    if(!this.spelling.has(name)){
+      const s=pinyin(name,{toneType:'none',type:'array',nonZh:'consecutive'})
+      this.spelling.set(name,(s.join('')+' '+s.map(c=>c[0]).join('')).toLowerCase())
+    }
+    return this.spelling.get(name)!.includes(query)
+  }
+}
+const instances = new WeakMap<Vault,Index>()
+export function search(v:Vault,items:CatalogItem[],req:RequestOf<'library.search'>) {
+  const idx=instances.get(v)??new Index()
+  instances.set(v,idx)
+  const words:string[]=[], filters:Record<string,string>=Object.create(null)
+  for(const piece of req.query.toLowerCase().match(/"[^"]+"|\S+/g)??[]){
+    const m=/^(type|path|tag|after|is|has):(.+)$/.exec(piece)
+    if(m)filters[m[1]]=m[2]
+    else words.push(piece.replace(/^"|"$/g,''))
+  }
+  const primary=words.slice().sort((a,b)=>b.length-a.length)[0]??''
+  const matches=new Map<string,Block[]>()
+  if(!req.quick){
+    idx.update(v,items)
+    const long=Array.from(primary).length>=3
+    const rows=long ? idx.db.prepare('SELECT * FROM docs WHERE docs MATCH ?').all('"'+primary.replaceAll('"','""')+'"')
+      : idx.db.prepare('SELECT * FROM docs WHERE instr(lower(body),?)>0').all(primary)
+    for(const row of rows){
+      const id=String(row.id)
+      if(!matches.has(id))matches.set(id,[])
+      matches.get(id)!.push({body:String(row.body),nodeId:row.nodeId?String(row.nodeId):undefined})
+    }
+  }
+  const hits:SearchHit[]=[]
+  for(const entry of items){
+    if(filters.type&&entry.kind!==filters.type&&!(filters.type==='node'&&entry.kind==='map'))continue
+    if(filters.path&&!entry.path.toLowerCase().includes(filters.path))continue
+    if(filters.is==='favorite'&&!entry.favorite)continue
+    if(filters.after&&entry.modifiedAt<Date.parse(filters.after))continue
+    if(filters.tag&&!entry.tags.some(t=>t.toLowerCase()===filters.tag||t.toLowerCase().startsWith(filters.tag+'/')))continue
+    if(filters.has==='mindmap'&&!v.db.prepare("SELECT 1 FROM map_links JOIN entries ON entries.id=map_links.mapId WHERE state='live' AND target=?").get(entry.id))continue
+    if(filters.has==='attachment'&&(entry.kind==='map'||entry.kind==='folder'||!existsSync(join(dirname(v.pathFor(entry.id)),'assets',parse(entry.name).name))))continue
+    const nameHit=words.every(w=>idx.matchName(entry.name,w)||entry.path.toLowerCase().includes(w))
+    if(req.quick||entry.kind==='folder'){
+      if(nameHit)hits.push({entry,snippet:entry.path,count:1})
+      continue
+    }
+    let found=false
+    for(const {body,nodeId} of matches.get(entry.id)??[]){
+      const lowered=body.toLowerCase()
+      if(filters.type==='node'&&!nodeId)continue
+      if(!words.every(w=>lowered.includes(w)||entry.path.toLowerCase().includes(w)))continue
+      const at=lowered.indexOf(primary)
+      const count=primary?lowered.split(primary).length-1:1
+      hits.push({entry,nodeId,snippet:body.slice(Math.max(0,at-38),at+primary.length+75),count,
+        start:at>=0&&primary?at:undefined,end:at>=0&&primary?at+primary.length:undefined})
+      found=true
+    }
+    if(!found&&nameHit&&filters.type!=='node')hits.push({entry,snippet:entry.path,count:1})
+  }
+  if(req.quick)hits.sort((a,b)=>Number(b.entry.name.toLowerCase().startsWith(primary))-Number(a.entry.name.toLowerCase().startsWith(primary)))
+  const start=req.offset??0
+  return {items:hits.slice(start,start+100),total:hits.length,failed:idx.errors.size}
+}
