@@ -3,6 +3,8 @@ import { basename, dirname, join } from 'node:path'
 import type { Entry } from '@cool-note/contracts'
 import type { Vault } from './vault'
 import { fail, hash, identity, readBytes, safeName, syncDirectory, validateDirectory } from './files'
+import { carryImages } from './attachments'
+import { nativeRename } from './native'
 import { decode } from './text'
 
 type Action = 'move' | 'trash' | 'restore'
@@ -81,6 +83,10 @@ export function changeTree(v: Vault, action: Action, req: Params) {
         && identity(to) === original.diskId && !readdirSync(dirname(to)).includes(basename(to))
       if (!caseOnly) fail('NAME_EXISTS')
     }
+    if (action !== 'trash' && original.kind === 'md' && original.parentId !== parentId) {
+      const oldParent = v.db.prepare("SELECT id FROM entries WHERE id=? AND state='live'").get(original.parentId)
+      if (oldParent) carryImages(checkedParent(v, original.parentId), dirname(to), decode(readBytes(from).bytes).content)
+    }
   }
   v.db.prepare("INSERT INTO journal(opId,fingerprint,state,intent) VALUES(?,?,'moving',?)")
     .run(opId, fingerprint, JSON.stringify(plan))
@@ -93,6 +99,8 @@ export function changeTree(v: Vault, action: Action, req: Params) {
         if (caseOnly) {
           if (identity(to) !== original.diskId || readdirSync(dirname(to)).includes(basename(to))) fail('NAME_EXISTS')
           renameSync(from, to)
+        } else if (nativeRename('n', from, to)) {
+          // Exclusive move completed by the volume, including directories.
         } else if (original.kind === 'folder') {
           // Reserve a previously absent directory. A competing mkdir must win exclusively.
           mkdirSync(to, { mode: 0o700 })

@@ -5,6 +5,10 @@ directories:
 files:
   - dist/**/*
   - package.json
+  - '!dist/cool-rename'
+extraResources:
+  - from: dist/cool-rename
+    to: cool-rename
 asar: true
 npmRebuild: false
 mac:

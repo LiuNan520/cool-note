@@ -3,9 +3,11 @@ import { accessSync, constants, existsSync, linkSync, lstatSync, mkdirSync, read
 import { dirname, extname, join, relative } from 'node:path'
 import type { DataOf, Draft, Entry, OpenedDocument, RequestOf, SaveReceipt, VaultSession } from '@cool-note/contracts'
 import { openCatalog, openDrafts, transaction } from './database'
-import { fail, hash, identity, isInternal, key, prepareRoot, readBytes, safeName, syncDirectory, validateDirectory, writeNew } from './files'
+import { fail, hash, identity, errorCode, isInternal, key, prepareRoot, readBytes, safeName, syncDirectory, validateDirectory, writeNew } from './files'
 import { decode, encode } from './text'
 import { blankDocx, encodeWord, openWord } from './word'
+import { carryImages } from './attachments'
+import { nativeRename } from './native'
 import { setupTree } from './tree'
 
 type Row = Omit<Entry, 'path'> & { diskId: string; digest: string | null; modifiedAt: number }
@@ -298,6 +300,10 @@ export class Vault {
     if (kind !== 'folder' && !name.toLowerCase().endsWith('.' + kind)) name = safeName(name + '.' + kind)
     if (name.startsWith('.')) fail('UNSAFE_PATH')
     if (readdirSync(parent).some(n => this.nameKey(n) === this.nameKey(name))) fail('NAME_EXISTS')
+    if (kind === 'md' && 'content' in req) {
+      const origin = this.db.prepare("SELECT parentId FROM entries WHERE id=? AND state='live'").get(req.docId)
+      if (origin?.parentId && origin.parentId !== req.parentId) carryImages(this.folderPath(String(origin.parentId)), parent, req.content)
+    }
     const bytes = kind === 'docx'
       ? ('content' in req ? encodeWord(req.content) : blankDocx())
       : encode('content' in req ? req.content : '')
@@ -348,15 +354,16 @@ export class Vault {
       }
       if (!(old.mode & 0o222)) fail('READ_ONLY')
       accessSync(path, constants.W_OK)
-      renameSync(file, path)
+      if (!nativeRename('x', file, path)) renameSync(file, path)
     } else if (intent.kind === 'folder') {
       mkdirSync(path)
       intent.diskId = identity(path)
       this.db.prepare('UPDATE journal SET intent=? WHERE opId=?').run(JSON.stringify(intent), intent.opId)
-    } else {
+    } else if (!nativeRename('n', file, path)) {
       linkSync(file, path)
       unlinkSync(file)
     }
+    syncDirectory(this.meta)
     syncDirectory(dirname(path))
     this.fault?.('replaced')
     return this.commit(intent, path)
@@ -368,6 +375,22 @@ export class Vault {
   }
 
   private commit(intent: Intent, path: string) {
+    // RENAME_SWAP moves the actual displaced object into our staging area. The
+    // pre-save snapshot alone cannot detect an editor racing the final syscall.
+    const stage = this.staged(intent)
+    if (intent.type === 'save' && existsSync(stage)) {
+      const displaced = readBytes(stage)
+      if (displaced.diskId !== intent.priorId || displaced.digest !== intent.before) {
+        // Restore the external version only while the new file is still ours.
+        // Both copies remain present even if another process changed it again.
+        if (identity(path) === intent.diskId && readBytes(path).digest === intent.expected) {
+          nativeRename('x', stage, path)
+          syncDirectory(dirname(path))
+          syncDirectory(this.meta)
+        }
+        this.conflict(intent)
+      }
+    }
     if (identity(path) !== intent.diskId || (intent.kind !== 'folder' && readBytes(path).digest !== intent.expected)) {
       this.conflict(intent)
     }
@@ -397,6 +420,15 @@ export class Vault {
     return result
   }
   private settle(intent: Intent) {
+    if (intent.type === 'save') {
+      const staged = this.staged(intent)
+      if (existsSync(staged)) {
+        try {
+          const previous = readBytes(staged)
+          if (previous.diskId === intent.priorId && previous.digest === intent.before) unlinkSync(staged)
+        } catch { /* Retain unverifiable versions for inspection. */ }
+      }
+    }
     const draft = this.drafts.prepare('SELECT content,savedAt FROM drafts WHERE docId=? AND leaseEpoch=? AND editSeq=?')
       .get(intent.id, intent.leaseEpoch, intent.editSeq)
     if (draft) {
@@ -409,16 +441,21 @@ export class Vault {
     for (const op of this.db.prepare("SELECT * FROM journal WHERE intent IS NOT NULL AND state IN ('prepared','committed')").all() as Journal[]) {
       const intent: Intent = JSON.parse(op.intent)
       if (op.state === 'committed') { this.settle(intent); continue }
-      const path = join(this.folderPath(intent.parentId), safeName(intent.name))
-      if (!existsSync(path) && intent.type !== 'save') continue
-      const diskId = existsSync(path) ? identity(path) : null
-      if (diskId && diskId === intent.diskId) {
-        const file = this.staged(intent)
-        if (existsSync(file) && identity(file) === diskId) unlinkSync(file)
-        this.commit(intent, path)
-      } else if (diskId !== intent.priorId || readBytes(path).digest !== intent.before) {
-        this.db.prepare("UPDATE journal SET state='conflict' WHERE opId=?").run(intent.opId)
+      try {
+        const path = join(this.folderPath(intent.parentId), safeName(intent.name))
+        if (!existsSync(path) && intent.type !== 'save') continue
+        const diskId = existsSync(path) ? identity(path) : null
+        if (diskId && diskId === intent.diskId) {
+          const file = this.staged(intent)
+          if (intent.type !== 'save' && existsSync(file) && identity(file) === diskId) unlinkSync(file)
+          this.commit(intent, path)
+          continue
+        }
+        if (diskId === intent.priorId && readBytes(path).digest === intent.before) continue
+      } catch (error) {
+        if (!['NOT_FOUND', 'CONFLICT', 'UNSAFE_PATH', 'OFFLINE'].includes(errorCode(error))) throw error
       }
+      this.db.prepare("UPDATE journal SET state='conflict' WHERE opId=?").run(intent.opId)
     }
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { ListOrdered, Search, WrapText, Save, Ellipsis, Link2, History, Network, BookOpen, Download, Undo2 } from 'lucide-react'
 import { openSearchPanel } from '@codemirror/search'
 import type { EditorView } from '@codemirror/view'
@@ -8,14 +8,19 @@ import { call, code, id, reason } from './bridge'
 import { completeName } from './tree'
 import type { Writer } from './writer'
 import { difference, normalize } from '../../../../packages/editors/src/markdown'
-import { fonts, usePrefs } from './settings'
+import { fonts, usePrefs, modes } from './settings'
+import { RichMarkdown, Outline, Preview, attachment } from './markdown'
 import type { PageName } from '@cool-note/features'
 import type { Entry } from '@cool-note/contracts'
+
+const Word=lazy(()=>import('./word'))
 
 export function DocumentView({ writer, save, resolve, show, reopen }: {
   writer: Writer; save: () => void; resolve: () => void; show:(page:PageName,entry?:Entry)=>void; reopen:()=>void
 }) {
   const { numbers,wrap,size:font,patch } = usePrefs()
+  const [mode,switchMode]=useState(usePrefs.getState().markdown)
+  const [showOutline,toggleOutline]=useState(true)
   const [menu,openMenu]=useState<Point>()
   const [position, setPosition] = useState<TextSelection>()
   function connect(view:EditorView|null) {
@@ -41,11 +46,34 @@ export function DocumentView({ writer, save, resolve, show, reopen }: {
     if (writer.pendingRange) writer.view.select(writer.pendingRange)
   }
   const { doc, entry } = writer
+  const rich=doc.kind==='md' && (mode==='ir'||mode==='wysiwyg')
+  function setMode(next:keyof typeof modes) {
+    if(writer.composing) return
+    writer.syncView?.()
+    switchMode(next)
+  }
+  function onPaste(e:React.ClipboardEvent) {
+    if(doc.kind!=='md' || rich || doc.readOnly) return
+    const file=e.clipboardData.files[0]
+    if(!file) return
+    const selection=writer.view?.getText()
+    if(!selection) return
+    e.preventDefault()
+    void attachment(writer,file).then(text=>{
+      if(writer.view?.getText()?.content===selection.content)
+        writer.view.replace(selection.content.slice(0,selection.from)+text+selection.content.slice(selection.to))
+      else writer.draftError='内容已更改，图片未插入。'
+    }).catch(()=>{writer.draftError='附件写入失败，请检查权限。'})
+  }
   return <div className="document">
     <div className="toolbar">
-      <span>{doc.kind==="txt" ? "纯文本" : "Markdown 源码"}</span>
+      {doc.kind==='md' ? <select aria-label="Markdown 视图" data-testid="md-mode" value={mode} onChange={e=>setMode(e.target.value as keyof typeof modes)}>
+        {Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+      </select> : <span>{doc.kind==='txt'?'纯文本':'Word 文档'}</span>}
+      {doc.kind!=='docx' && !rich && <>
       <button aria-pressed={wrap} onClick={() => patch({wrap:!wrap})}><WrapText/>自动换行</button>
-      <button aria-pressed={numbers} onClick={() => patch({numbers:!numbers})}><ListOrdered/>行号</button>
+      <button aria-pressed={numbers} onClick={() => patch({numbers:!numbers})}><ListOrdered/>行号</button></>}
+      {doc.kind==='md' && <button aria-pressed={showOutline} onClick={()=>toggleOutline(!showOutline)}>大纲</button>}
       <span className="grow truncate muted" title={entry.path}>{entry.path}</span>
       <button onClick={() => writer.view?.find()}><Search/>查找</button>
       <button data-testid="link-note" onClick={()=>show('link',entry)}><Link2/>关联脑图</button>
@@ -62,23 +90,31 @@ export function DocumentView({ writer, save, resolve, show, reopen }: {
     {doc.readOnly && <div className="notice">{
       doc.encoding==='GB18030' ? '请核对下方的 GB18030 编码预览。' : '当前为只读视图。'
     }<button className="secondary" onClick={reopen}><Undo2/>{doc.encoding==='GB18030'?'确认编码并编辑':'重新获取编辑权限'}</button></div>}
+    {!!writer.protectedReason && <div className="notice error" role="alert">{writer.protectedReason}
+      <button className="secondary" onClick={resolve}>另存副本</button></div>}
     {!!writer.problem && <div role="alert" className="notice error">{reason(writer.problem)}
       <button className="secondary" data-testid="save-copy" onClick={resolve}>{code(writer.problem)==='CONFLICT'?'保留双方 · 另存副本':'另存副本'}</button>
       {code(writer.problem)!=='CONFLICT' && <button onClick={save}>重试</button>}
     </div>}
     {writer.dirty && writer.draftError && <div className="notice error" role="alert">{writer.draftError}</div>}
-    {doc.kind==='docx' ? <div className="empty muted">正在准备 Word 视图…</div> :
+    <section className="editing-area" onPasteCapture={onPaste}>
+    {doc.kind==='docx' ? <Suspense fallback={<div className="empty muted">正在加载 Word 编辑器…</div>}><Word writer={writer}/></Suspense> :
+      rich && (mode==='ir' || mode==='wysiwyg') ?
+      <RichMarkdown key={mode} mode={mode} writer={writer} source={()=>setMode('source')} link={()=>show('link',entry)}/> :
     <PlainEditor source={writer.content} onChange={writer.change} onSelect={setPosition}
       readonly={doc.readOnly} onReady={connect} onComposition={writer.compose}
       wrap={wrap} numbers={numbers} fontSize={font}/>}
+    {doc.kind==='md' && mode==='split' && <Preview writer={writer}/>}
+    {doc.kind==='md' && showOutline && <Outline writer={writer}/>}
+    </section>
     <footer className="status">
       <span className="grow truncate" data-testid="save-status" role="status">{writer.status}
         {writer.dirty && writer.drafted === writer.editSeq && ' · 已存恢复草稿'}</span>
-      <span>行 {position?.line}，列 {position?.column}</span><span>{writer.content.length} 字</span>
+      {doc.kind!=='docx' && <>{!rich && <span>行 {position?.line}，列 {position?.column}</span>}<span>{writer.content.length} 字</span>
       <span>{doc.encoding}</span><span>{doc.newline}</span>
       <select aria-label="字号" value={font} onChange={ev => patch({size:Number(ev.target.value)})}>
         {fonts.map(n => <option key={n} value={n}>{n} px</option>)}
-      </select>
+      </select></>}
     </footer>
   </div>
 }

@@ -63,3 +63,28 @@ test('目标拒绝移动后再被回收，残留移动记录独立转冲突，�
   expect(lib.entry(original.id).name).toBe('原件.txt')
   if (process.getuid?.() !== 0) expect(lib.status(move.opId).state).toBe('conflict')
 })
+
+import { renameSync } from 'node:fs'
+import * as native from '../src/native'
+
+test('模拟 Darwin 交换瞬间出现外部版本，提交前复核实际被换下的文件，保留双方', () => {
+  const original = lib.list(lib.rootId).items[0]
+  const view = lib.open({ ...head(), docId: original.id, writable: true })
+  const save = { ...head(), docId: original.id, baseRev: view.rev, diskToken: view.diskToken,
+    leaseEpoch: view.leaseEpoch, editSeq: 7, content: '本机修改' }
+  let swaps = 0
+  vi.spyOn(native, 'nativeRename').mockImplementation((mode, from, to) => {
+    if (mode !== 'x') return false
+    if (!swaps++) writeFileSync(to, '并发修改')
+    const staging = join(temp, '模拟原子交换')
+    renameSync(from, staging)
+    renameSync(to, from)
+    renameSync(staging, to)
+    return true
+  })
+  expect(() => lib.save(save)).toThrow('CONFLICT')
+  expect(swaps).toBe(2)
+  expect(lib.status(save.opId).state).toBe('conflict')
+  expect(readFileSync(join(root, '原件.txt'), 'utf8')).toBe('并发修改')
+  expect(lib.open({ ...head(), docId: original.id, writable: true }).draft?.content).toBe('本机修改')
+})

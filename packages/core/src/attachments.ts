@@ -4,7 +4,7 @@ import type { RequestOf } from '@cool-note/contracts'
 import type { Vault } from './vault'
 import { fail, hash, readBytes, safeName, validateDirectory, writeNew } from './files'
 
-const MAX_IMAGE = 24 * 1024 * 1024
+const MAX_IMAGE = 32 * 1024 * 1024
 function imageType(bytes: Buffer, filename: string) {
   const ext = extname(filename).toLowerCase()
   const prefix = bytes.subarray(0, 12).toString('hex')
@@ -59,4 +59,39 @@ export function putAttachment(lib: Vault, req: RequestOf<'attachment.put'>) {
   lib.db.prepare("INSERT INTO journal(opId,fingerprint,state,receipt) VALUES(?,?,'committed',?)")
     .run(req.opId, fingerprint, JSON.stringify(result))
   return result
+}
+
+/** Preserve relative image references when a note moves to another folder.
+ * Old copies stay reachable by shared references and historical versions.
+ */
+export function carryImages(sourceDir: string, targetDir: string, markdown: string) {
+  if (sourceDir === targetDir) return
+  const refs = new Set<string>()
+  for (const match of markdown.matchAll(/!\[[^\]\n]*\]\(\s*<?([^\s)>]+)|<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)) {
+    let path: string
+    try { path = decodeURIComponent(match[1] ?? match[2]).replace(/^\.\//, '') }
+    catch { continue }
+    if (!path || /^([a-z]+:|\/|#)/i.test(path) || !/\.(png|jpe?g|bmp|webp|gif)$/i.test(path)) continue
+    refs.add(path)
+  }
+  const images: { file: string; bytes: Buffer }[] = []
+  let total = 0
+  for (const path of refs) {
+    const parts = path.split('/').map(safeName)
+    if (parts.some(name => name.startsWith('.'))) fail('UNSAFE_PATH')
+    const filename = parts.pop()!
+    const from = parts.reduce((parent, part) => directory(join(parent, part)), sourceDir)
+    const { bytes, digest } = readBytes(join(from, filename), MAX_IMAGE)
+    imageType(bytes, filename)
+    total += bytes.length
+    if (total > 128 * 1024 * 1024) fail('INVALID_FORMAT')
+    const to = parts.reduce((parent, part) => directory(join(parent, part), true), targetDir)
+    const file = join(to, filename)
+    if (!existsSync(file)) images.push({ file, bytes })
+    else if (readBytes(file, MAX_IMAGE).digest !== digest) fail('NAME_EXISTS')
+  }
+  for (const { file, bytes } of images) {
+    writeNew(file, bytes)
+    if (!readBytes(file, MAX_IMAGE).bytes.equals(bytes)) fail('IO_ERROR')
+  }
 }

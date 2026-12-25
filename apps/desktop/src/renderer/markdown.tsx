@@ -33,6 +33,7 @@ export function Preview({writer}:{writer:Writer}) {
         FORBID_TAGS:['style','form','audio','video','source','canvas','iframe','object','embed','base','link'],
         FORBID_ATTR:['style','srcset','formaction','action','autofocus','target','id','name'],
       })
+      if(!safe) return
       for(const link of safe.querySelectorAll('a')) link.removeAttribute('href')
       for(const img of safe.querySelectorAll('img')) {
         const src=img.getAttribute('src') ?? ''
@@ -74,7 +75,7 @@ export function RichMarkdown({writer, mode, source, link}:{
   writer:Writer;mode:'ir'|'wysiwyg';source:()=>void;link:()=>void
 }) {
   const host=useRef<HTMLDivElement>(null)
-  const editor=useRef<Vditor>()
+  const editor=useRef<Vditor|null>(null)
   const [ready,setReady]=useState(false)
   const [selected,setSelected]=useState('')
   const prefs=usePrefs()
@@ -124,7 +125,7 @@ export function RichMarkdown({writer, mode, source, link}:{
       toolbar:['headings','bold','italic','strike','quote','list','ordered-list','check','link','upload','table','code','inline-code','undo','redo'],
       theme:document.documentElement.dataset.theme==='dark'?'dark':'classic',
       preview:{ markdown:{sanitize:true,autoSpace:false,fixTermTypo:false}, actions:[],
-        theme:{path:cdn+'/dist/css/content-theme'},hljs:{enable:true}},
+        theme:{current:'light',path:cdn+'/dist/css/content-theme'},hljs:{enable:true}},
       link:{isOpen:false}, image:{isPreview:false}, toolbarConfig:{pin:true},
       upload:{ accept:'image/png,image/jpeg,image/bmp,image/gif,image/webp',handler:async files=>{
         try {
@@ -132,7 +133,7 @@ export function RichMarkdown({writer, mode, source, link}:{
             const text=await attachment(writer,file)
             if (!disposed) {v.insertMD(text);sync(v.getValue())}
           }
-          return null
+          return ''
         } catch { return '附件写入失败，正文未插入链接' }
       }},
       after:editorReady,input:sync,

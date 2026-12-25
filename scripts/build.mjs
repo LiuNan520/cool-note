@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { build as bundle } from 'esbuild'
 import { build as render } from 'vite'
 import { cp, readFile, writeFile, readdir, mkdir, realpath } from 'node:fs/promises'
@@ -8,6 +9,9 @@ await bundle({
   platform: 'node', target: 'node24', format: 'cjs', outdir: 'dist', outExtension: { '.js': '.cjs' },
   bundle: true, external: ['electron'], logLevel: 'info', legalComments: 'eof'
 })
+if (process.platform === 'darwin') {
+  execFileSync('xcrun',['clang','-arch','arm64','-O2','packages/native/rename.c','-o','dist/cool-rename'],{stdio:'inherit'})
+}
 const out = resolve('dist/renderer')
 await render({
   root: 'apps/desktop/src/renderer', base: './', configFile: false,
@@ -16,8 +20,17 @@ await render({
     '@cool-note/features': resolve('packages/features/src/index.tsx')
   } },
   esbuild: { jsx: 'automatic', legalComments: 'eof' },
-  build: { outDir: out, emptyOutDir: true, target: 'chrome148', reportCompressedSize: false, chunkSizeWarningLimit: 12000 }
+  build: {
+    rollupOptions: {
+      external: ['@superdoc/docx-engine'],
+      output: { paths: { '@superdoc/docx-engine': './word-engine/docx-engine.es.js' } }
+    },
+    outDir: out, emptyOutDir: true, target: 'chrome148', reportCompressedSize: false, chunkSizeWarningLimit: 12000 }
 })
+// SuperDoc's published browser distribution includes its local worker assets.
+const sd = await realpath('node_modules/superdoc')
+const engine = await realpath(join(sd,'../@superdoc/docx-engine'))
+await cp(join(engine,'dist-cdn'),join(out,'assets','word-engine'),{ recursive: true })
 await cp('node_modules/vditor/dist', join(out,'vditor','dist'), { recursive: true, dereference: true,
   filter: file => !/\.(map|ts|md)$/.test(file) })
 const notices = join(out, 'licenses')

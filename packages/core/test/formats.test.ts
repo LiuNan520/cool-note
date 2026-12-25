@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { changeTree } from '../src/tree'
 import { Vault } from '../src/vault'
 import { putAttachment, readAttachment } from '../src/attachments'
 import { encode } from '../src/text'
@@ -54,6 +55,10 @@ test('Markdown 新建、同名附件去重、读取和路径限制', () => {
   const body = '---\r\ntitle: 保留\r\n---\r\n\n![](' + attachment.path + ')\r\n'
   lib.save({ ...header(), docId, baseRev: note.rev, editSeq: 1, leaseEpoch: note.leaseEpoch, diskToken: note.diskToken, content: body })
   expect(readFileSync(lib.pathFor(docId), 'utf8')).toEqual(body)
+  const folder = lib.create({ ...header(), parentId: lib.rootId, kind: 'folder', name: '迁移' }).entry
+  changeTree(lib, 'move', { ...header(), id: docId, baseRev: lib.entry(docId).rev, name: '新的课程.md', parentId: folder.id })
+  expect(readAttachment(lib, { ...header(), docId, ...attachment }).content).toBe(content)
+  expect(readFileSync(join(root, attachment.path)).toString('base64')).toBe(content)
 })
 
 test('本地 A4 DOCX 创建、内容检查、改一段并重开；损坏或缺少关键部件拒绝覆盖', () => {
