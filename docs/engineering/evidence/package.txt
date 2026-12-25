@@ -1,0 +1,8 @@
+Preserved 1 link targets containing spaces in BOMStore
+Before payload digest: f35408a519658d289ce80502829d7513fc82410c852f1f8cc0ddb848b07a22eb
+PackageInfo and Payload byte-identical, BOM corrected.
+New sha256: 5a887cf89e9271d12a9f1db79c5d6fc84eb3730bcb2d84346cc6727471540a20
+ASAR integrity OK, 568 files
+XAR / BOM / PackageInfo / CPIO agree on all entries. 605 entries, 14 symlinks, 16 ad hoc arm64 Mach-O files
+Declared OS minimum: 12.0
+sha256 5a887cf89e9271d12a9f1db79c5d6fc84eb3730bcb2d84346cc6727471540a20

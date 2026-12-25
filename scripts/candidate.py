@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
+from bom_manifest import complete_links
 
 BASE = Path(__file__).resolve().parents[1]
 RELEASE = BASE / 'release'
@@ -144,6 +145,7 @@ def main():
         assert {'Cool Note','Electron Framework','cool-rename'}.issubset(binaries) and len(binaries)>=6
         print('Signed arm64 binaries with verified page hashes:',len(binaries),flush=True)
         subprocess.run(['mkbom','-u','0','-g','80',root,tmp/'Bom'],check=True)
+        complete_links(tmp/'Bom',root)
         count,kib=cpio(tmp/'Payload',root)
         pkg=ET.Element('pkg-info',{'format-version':'2','identifier':BUNDLE,'version':VERSION,
             'install-location':'/Applications','auth':'root','relocatable':'false','overwrite-permissions':'true'})

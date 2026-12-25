@@ -1,0 +1,141 @@
+﻿界面编号,名称,主实现阶段,PRD 章节,图册页码,关联验收用例,PNG 相对项目根目录,SVG 相对项目根目录,实现状态,视觉对照,截图与差异证据,备注
+UI-A01,启动与最近笔记库,M0,§02,3,AC-A01 AC-F01,docs/design/v0.6/工作区图册/PNG/A01 启动与最近笔记库.png,docs/design/v0.6/工作区图册/SVG/A01 启动与最近笔记库.svg,已有对应场景,待逐项对照,screens/welcome.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-A02,新建笔记库,M0,§02,4,AC-A02 AC-F01,docs/design/v0.6/工作区图册/PNG/A02 新建笔记库.png,docs/design/v0.6/工作区图册/SVG/A02 新建笔记库.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A03,接管已有目录与索引进度,M1,§02,5,AC-A02 AC-F01,docs/design/v0.6/工作区图册/PNG/A03 接管已有目录与索引进度.png,docs/design/v0.6/工作区图册/SVG/A03 接管已有目录与索引进度.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A04,空库与首次创建,M0,§02,6,AC-A02 AC-F01,docs/design/v0.6/工作区图册/PNG/A04 空库与首次创建.png,docs/design/v0.6/工作区图册/SVG/A04 空库与首次创建.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A05,切换笔记库,M1,§02,7,AC-A03 AC-F01,docs/design/v0.6/工作区图册/PNG/A05 切换笔记库.png,docs/design/v0.6/工作区图册/SVG/A05 切换笔记库.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A06,管理笔记库,M1,§02,8,AC-A03 AC-F01,docs/design/v0.6/工作区图册/PNG/A06 管理笔记库.png,docs/design/v0.6/工作区图册/SVG/A06 管理笔记库.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A07,目录离线与重新定位,M1,§02,9,AC-F01,docs/design/v0.6/工作区图册/PNG/A07 目录离线与重新定位.png,docs/design/v0.6/工作区图册/SVG/A07 目录离线与重新定位.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A08,自定义文件夹颜色与图标,M1,§02.2,10,AC-F02 AC-U02,docs/design/v0.6/工作区图册/PNG/A08 自定义文件夹颜色与图标.png,docs/design/v0.6/工作区图册/SVG/A08 自定义文件夹颜色与图标.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-A09,访问权限失效与重新授权,M1,§02,11,AC-F01,docs/design/v0.6/工作区图册/PNG/A09 访问权限失效与重新授权.png,docs/design/v0.6/工作区图册/SVG/A09 访问权限失效与重新授权.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B01,最近访问,M7,§02.5,13,AC-A03 AC-F05,docs/design/v0.6/工作区图册/PNG/B01 最近访问.png,docs/design/v0.6/工作区图册/SVG/B01 最近访问.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B02,分组收藏与章节定位,M7,§02.5,14,AC-A03 AC-F05,docs/design/v0.6/工作区图册/PNG/B02 分组收藏与章节定位.png,docs/design/v0.6/工作区图册/SVG/B02 分组收藏与章节定位.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B03,全部脑图与路径,M4,§02.2,15,AC-A04 AC-U02,docs/design/v0.6/工作区图册/PNG/B03 全部脑图与路径.png,docs/design/v0.6/工作区图册/SVG/B03 全部脑图与路径.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B04,多级标签与聚合结果,M7,§02.5,16,AC-F12 AC-G14,docs/design/v0.6/工作区图册/PNG/B04 多级标签与聚合结果.png,docs/design/v0.6/工作区图册/SVG/B04 多级标签与聚合结果.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B05,在目录中新建文件,M1,§02.2,17,AC-A02,docs/design/v0.6/工作区图册/PNG/B05 在目录中新建文件.png,docs/design/v0.6/工作区图册/SVG/B05 在目录中新建文件.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B06,文件右键与打开方式,M1,§02.2,18,AC-F02,docs/design/v0.6/工作区图册/PNG/B06 文件右键与打开方式.png,docs/design/v0.6/工作区图册/SVG/B06 文件右键与打开方式.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B07,目录排序与折叠,M1,§02.2,19,AC-F02 AC-U02,docs/design/v0.6/工作区图册/PNG/B07 目录排序与折叠.png,docs/design/v0.6/工作区图册/SVG/B07 目录排序与折叠.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B08,批量移动与附件随迁,M1,§02.4,20,AC-B09 AC-F02 AC-F04 AC-M03,docs/design/v0.6/工作区图册/PNG/B08 批量移动与附件随迁.png,docs/design/v0.6/工作区图册/SVG/B08 批量移动与附件随迁.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B09,访达导入与重名处理,M1,§02.2,21,AC-F02 AC-F03,docs/design/v0.6/工作区图册/PNG/B09 访达导入与重名处理.png,docs/design/v0.6/工作区图册/SVG/B09 访达导入与重名处理.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B10,快速打开与拼音首字母,M7,§02.6,22,AC-F06,docs/design/v0.6/工作区图册/PNG/B10 快速打开与拼音首字母.png,docs/design/v0.6/工作区图册/SVG/B10 快速打开与拼音首字母.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B11,全文检索与原文预览,M7,§02.6,23,AC-F06,docs/design/v0.6/工作区图册/PNG/B11 全文检索与原文预览.png,docs/design/v0.6/工作区图册/SVG/B11 全文检索与原文预览.svg,已有对应场景,待逐项对照,screens/search.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-B12,智能文件夹规则,M7,§02.7,24,AC-F13,docs/design/v0.6/工作区图册/PNG/B12 智能文件夹规则.png,docs/design/v0.6/工作区图册/SVG/B12 智能文件夹规则.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B13,智能文件夹动态结果,M7,§02.7,25,AC-F13,docs/design/v0.6/工作区图册/PNG/B13 智能文件夹动态结果.png,docs/design/v0.6/工作区图册/SVG/B13 智能文件夹动态结果.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B14,空格快速预览,M4,§02.3,26,AC-F11,docs/design/v0.6/工作区图册/PNG/B14 空格快速预览.png,docs/design/v0.6/工作区图册/SVG/B14 空格快速预览.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B15,批量编辑标签,M7,§02.5,27,AC-F12,docs/design/v0.6/工作区图册/PNG/B15 批量编辑标签.png,docs/design/v0.6/工作区图册/SVG/B15 批量编辑标签.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-B16,搜索无结果与清除筛选,M7,§02.6,28,AC-F06,docs/design/v0.6/工作区图册/PNG/B16 搜索无结果与清除筛选.png,docs/design/v0.6/工作区图册/SVG/B16 搜索无结果与清除筛选.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C01,极简工具栏与 A4 分页,M3,§05,30,AC-A09 AC-W01 AC-W02 AC-W03,docs/design/v0.6/工作区图册/PNG/C01 极简工具栏与 A4 分页.png,docs/design/v0.6/工作区图册/SVG/C01 极简工具栏与 A4 分页.svg,已有对应场景,待逐项对照,screens/docx-blank.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-C02,完整功能区与中文字号,M3,§05,31,AC-A09 AC-W01 AC-W02 AC-W04,docs/design/v0.6/工作区图册/PNG/C02 完整功能区与中文字号.png,docs/design/v0.6/工作区图册/SVG/C02 完整功能区与中文字号.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C03,连续视图,M3,§05,32,AC-W02 AC-W03,docs/design/v0.6/工作区图册/PNG/C03 连续视图.png,docs/design/v0.6/工作区图册/SVG/C03 连续视图.svg,已有对应场景,待逐项对照,screens/docx.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-C04,插入、页眉与页码,M3,§05,33,AC-A09 AC-W01 AC-W03,docs/design/v0.6/工作区图册/PNG/C04 插入、页眉与页码.png,docs/design/v0.6/工作区图册/SVG/C04 插入、页眉与页码.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C05,页面布局,M3,§05,34,AC-A09 AC-W03,docs/design/v0.6/工作区图册/PNG/C05 页面布局.png,docs/design/v0.6/工作区图册/SVG/C05 页面布局.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C06,目录与引用,M3,§05,35,AC-A09 AC-C02 AC-W05,docs/design/v0.6/工作区图册/PNG/C06 目录与引用.png,docs/design/v0.6/工作区图册/SVG/C06 目录与引用.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C07,批注与修订,M3,§05,36,AC-A10 AC-W05,docs/design/v0.6/工作区图册/PNG/C07 批注与修订.png,docs/design/v0.6/工作区图册/SVG/C07 批注与修订.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C08,视图切换,M3,§05,37,AC-W02 AC-W03,docs/design/v0.6/工作区图册/PNG/C08 视图切换.png,docs/design/v0.6/工作区图册/SVG/C08 视图切换.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C09,Word 关联脑图,M5,§05,38,AC-B08 AC-W02,docs/design/v0.6/工作区图册/PNG/C09 Word 关联脑图.png,docs/design/v0.6/工作区图册/SVG/C09 Word 关联脑图.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C10,表格与跨页表头,M3,§05,39,AC-A09 AC-W01 AC-W06,docs/design/v0.6/工作区图册/PNG/C10 表格与跨页表头.png,docs/design/v0.6/工作区图册/SVG/C10 表格与跨页表头.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C11,复杂文档与原件保护,M3,§05.1,40,AC-A11 AC-W05,docs/design/v0.6/工作区图册/PNG/C11 复杂文档与原件保护.png,docs/design/v0.6/工作区图册/SVG/C11 复杂文档与原件保护.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C12,图片环绕与尺寸调整,M3,§05,41,AC-A09 AC-W06,docs/design/v0.6/工作区图册/PNG/C12 图片环绕与尺寸调整.png,docs/design/v0.6/工作区图册/SVG/C12 图片环绕与尺寸调整.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C13,受保护文档与外部打开,M3,§05.1,42,AC-A11,docs/design/v0.6/工作区图册/PNG/C13 受保护文档与外部打开.png,docs/design/v0.6/工作区图册/SVG/C13 受保护文档与外部打开.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-C14,字号与磅值选择器,M3,§05,43,AC-W04,docs/design/v0.6/工作区图册/PNG/C14 字号与磅值选择器.png,docs/design/v0.6/工作区图册/SVG/C14 字号与磅值选择器.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D01,纯文本与行号,M2,§04,45,AC-A06 AC-A08,docs/design/v0.6/工作区图册/PNG/D01 纯文本与行号.png,docs/design/v0.6/工作区图册/SVG/D01 纯文本与行号.svg,已有对应场景,待逐项对照,screens/editor.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-D02,查找与替换,M2,§02.6,46,AC-A08,docs/design/v0.6/工作区图册/PNG/D02 查找与替换.png,docs/design/v0.6/工作区图册/SVG/D02 查找与替换.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D03,编码与换行预览,M2,§04,47,AC-A08,docs/design/v0.6/工作区图册/PNG/D03 编码与换行预览.png,docs/design/v0.6/工作区图册/SVG/D03 编码与换行预览.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D04,即时渲染与文章大纲,M2,§04,48,AC-A07 AC-M01,docs/design/v0.6/工作区图册/PNG/D04 即时渲染与文章大纲.png,docs/design/v0.6/工作区图册/SVG/D04 即时渲染与文章大纲.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D05,所见即所得与选文工具栏,M2,§04.2,49,AC-A07 AC-M01 AC-M02,docs/design/v0.6/工作区图册/PNG/D05 所见即所得与选文工具栏.png,docs/design/v0.6/工作区图册/SVG/D05 所见即所得与选文工具栏.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D06,编辑 Markdown 表格,M2,§04.1,50,AC-A07 AC-M05,docs/design/v0.6/工作区图册/PNG/D06 编辑 Markdown 表格.png,docs/design/v0.6/工作区图册/SVG/D06 编辑 Markdown 表格.svg,已有对应场景,待逐项对照,screens/table-reopen.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-D07,图片与附件尺寸,M2,§04.1,51,AC-A07 AC-F04 AC-M03 AC-M04,docs/design/v0.6/工作区图册/PNG/D07 图片与附件尺寸.png,docs/design/v0.6/工作区图册/SVG/D07 图片与附件尺寸.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D08,动态脑图嵌入,M5,§04.2,52,AC-M09,docs/design/v0.6/工作区图册/PNG/D08 动态脑图嵌入.png,docs/design/v0.6/工作区图册/SVG/D08 动态脑图嵌入.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D09,反向引用与段落定位,M5,§09,53,AC-B10 AC-M08,docs/design/v0.6/工作区图册/PNG/D09 反向引用与段落定位.png,docs/design/v0.6/工作区图册/SVG/D09 反向引用与段落定位.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D10,斜杠命令,M2,§04.2,54,AC-M07,docs/design/v0.6/工作区图册/PNG/D10 斜杠命令.png,docs/design/v0.6/工作区图册/SVG/D10 斜杠命令.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D11,Markdown 源码,M2,§04,55,AC-A07 AC-M01,docs/design/v0.6/工作区图册/PNG/D11 Markdown 源码.png,docs/design/v0.6/工作区图册/SVG/D11 Markdown 源码.svg,已有对应场景,待逐项对照,screens/md.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-D12,源码与渲染分栏预览,M2,§04,56,AC-A07 AC-M01,docs/design/v0.6/工作区图册/PNG/D12 源码与渲染分栏预览.png,docs/design/v0.6/工作区图册/SVG/D12 源码与渲染分栏预览.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D13,专注写作与打字机模式,M2,§04,57,AC-M10,docs/design/v0.6/工作区图册/PNG/D13 专注写作与打字机模式.png,docs/design/v0.6/工作区图册/SVG/D13 专注写作与打字机模式.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D14,深色模式下的写作,M2,§03.3,58,AC-U07,docs/design/v0.6/工作区图册/PNG/D14 深色模式下的写作.png,docs/design/v0.6/工作区图册/SVG/D14 深色模式下的写作.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D15,拖动大纲与章节层级,M2,§04.2,59,AC-C01 AC-M06,docs/design/v0.6/工作区图册/PNG/D15 拖动大纲与章节层级.png,docs/design/v0.6/工作区图册/SVG/D15 拖动大纲与章节层级.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-D16,TXT 标题标记与选文关联,M5,§09,60,AC-B08 AC-C02,docs/design/v0.6/工作区图册/PNG/D16 TXT 标题标记与选文关联.png,docs/design/v0.6/工作区图册/SVG/D16 TXT 标题标记与选文关联.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E01,自由画布与节点属性,M4,§07,62,AC-A06 AC-B01 AC-B02 AC-B03 AC-B05 AC-C11 AC-G01 AC-U01,docs/design/v0.6/工作区图册/PNG/E01 自由画布与节点属性.png,docs/design/v0.6/工作区图册/SVG/E01 自由画布与节点属性.svg,已有对应场景,待逐项对照,screens/board.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-E02,深色脑图与属性面板,M4,§03.3,63,AC-U07,docs/design/v0.6/工作区图册/PNG/E02 深色脑图与属性面板.png,docs/design/v0.6/工作区图册/SVG/E02 深色脑图与属性面板.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E03,新建脑图与模式选择,M4,§06.1,64,AC-A04 AC-B01 AC-B04 AC-G01,docs/design/v0.6/工作区图册/PNG/E03 新建脑图与模式选择.png,docs/design/v0.6/工作区图册/SVG/E03 新建脑图与模式选择.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E04,分组、多选与对齐,M4,§07.2,65,AC-B01 AC-G03 AC-G07 AC-G09 AC-G14 AC-U01,docs/design/v0.6/工作区图册/PNG/E04 分组、多选与对齐.png,docs/design/v0.6/工作区图册/SVG/E04 分组、多选与对齐.svg,已有对应场景,待逐项对照,screens/cluster.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-E05,样式、形状与尺寸,M4,§07.1,66,AC-B03 AC-G02 AC-G03 AC-G04 AC-U01,docs/design/v0.6/工作区图册/PNG/E05 样式、形状与尺寸.png,docs/design/v0.6/工作区图册/SVG/E05 样式、形状与尺寸.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E06,本地图标、收藏与上传,M4,§07.1,67,AC-B03 AC-G05,docs/design/v0.6/工作区图册/PNG/E06 本地图标、收藏与上传.png,docs/design/v0.6/工作区图册/SVG/E06 本地图标、收藏与上传.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E07,连线与方向,M4,§07.1,68,AC-B02 AC-G06,docs/design/v0.6/工作区图册/PNG/E07 连线与方向.png,docs/design/v0.6/工作区图册/SVG/E07 连线与方向.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E08,图内查找与节点菜单,M4,§07.2,69,AC-B01 AC-G14,docs/design/v0.6/工作区图册/PNG/E08 图内查找与节点菜单.png,docs/design/v0.6/工作区图册/SVG/E08 图内查找与节点菜单.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E09,布局预览 · 左右发散,M4,§07.3,70,AC-B04 AC-G01 AC-G08,docs/design/v0.6/工作区图册/PNG/E09 布局预览 · 左右发散.png,docs/design/v0.6/工作区图册/SVG/E09 布局预览 · 左右发散.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E10,布局预览 · 向右逻辑图,M4,§07.3,71,AC-G08,docs/design/v0.6/工作区图册/PNG/E10 布局预览 · 向右逻辑图.png,docs/design/v0.6/工作区图册/SVG/E10 布局预览 · 向右逻辑图.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E11,布局预览 · 向左逻辑图,M4,§07.3,72,AC-G08,docs/design/v0.6/工作区图册/PNG/E11 布局预览 · 向左逻辑图.png,docs/design/v0.6/工作区图册/SVG/E11 布局预览 · 向左逻辑图.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E12,布局预览 · 向下组织结构图,M4,§07.3,73,AC-G08,docs/design/v0.6/工作区图册/PNG/E12 布局预览 · 向下组织结构图.png,docs/design/v0.6/工作区图册/SVG/E12 布局预览 · 向下组织结构图.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E13,布局预览 · 向上组织结构图,M4,§07.3,74,AC-G08,docs/design/v0.6/工作区图册/PNG/E13 布局预览 · 向上组织结构图.png,docs/design/v0.6/工作区图册/SVG/E13 布局预览 · 向上组织结构图.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E14,布局预览 · 时间轴,M4,§07.3,75,AC-G08,docs/design/v0.6/工作区图册/PNG/E14 布局预览 · 时间轴.png,docs/design/v0.6/工作区图册/SVG/E14 布局预览 · 时间轴.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E15,布局预览 · 鱼骨图,M4,§07.3,76,AC-G08,docs/design/v0.6/工作区图册/PNG/E15 布局预览 · 鱼骨图.png,docs/design/v0.6/工作区图册/SVG/E15 布局预览 · 鱼骨图.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E16,全库知识图谱与邻接关系,M5,§09.1,77,AC-G15,docs/design/v0.6/工作区图册/PNG/E16 全库知识图谱与邻接关系.png,docs/design/v0.6/工作区图册/SVG/E16 全库知识图谱与邻接关系.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E17,展开节点与三个关联文件,M5,§07,78,AC-B03 AC-B06,docs/design/v0.6/工作区图册/PNG/E17 展开节点与三个关联文件.png,docs/design/v0.6/工作区图册/SVG/E17 展开节点与三个关联文件.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E18,命名与恢复布局,M4,§07.3,79,AC-B04 AC-G08,docs/design/v0.6/工作区图册/PNG/E18 命名与恢复布局.png,docs/design/v0.6/工作区图册/SVG/E18 命名与恢复布局.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-E19,连线拖至空白处,M4,§07.1,80,AC-G06,docs/design/v0.6/工作区图册/PNG/E19 连线拖至空白处.png,docs/design/v0.6/工作区图册/SVG/E19 连线拖至空白处.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F01,多选笔记并关联到节点,M5,§08,82,AC-B05 AC-B06 AC-B07,docs/design/v0.6/工作区图册/PNG/F01 多选笔记并关联到节点.png,docs/design/v0.6/工作区图册/SVG/F01 多选笔记并关联到节点.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F02,从节点新建笔记,M5,§08,83,AC-B07,docs/design/v0.6/工作区图册/PNG/F02 从节点新建笔记.png,docs/design/v0.6/工作区图册/SVG/F02 从节点新建笔记.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F03,从选文创建节点,M5,§08,84,AC-B07 AC-B11 AC-M02 AC-M08,docs/design/v0.6/工作区图册/PNG/F03 从选文创建节点.png,docs/design/v0.6/工作区图册/SVG/F03 从选文创建节点.svg,已有对应场景,待逐项对照,screens/linked-card.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-F04,整篇、标题、段落与选文定位,M5,§09,85,AC-B08 AC-M06,docs/design/v0.6/工作区图册/PNG/F04 整篇、标题、段落与选文定位.png,docs/design/v0.6/工作区图册/SVG/F04 整篇、标题、段落与选文定位.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F05,双向链接候选与章节,M5,§09,86,AC-B10 AC-G15,docs/design/v0.6/工作区图册/PNG/F05 双向链接候选与章节.png,docs/design/v0.6/工作区图册/SVG/F05 双向链接候选与章节.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F06,跨图关联与节点路径,M5,§09.1,87,AC-G13 AC-G15,docs/design/v0.6/工作区图册/PNG/F06 跨图关联与节点路径.png,docs/design/v0.6/工作区图册/SVG/F06 跨图关联与节点路径.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F07,标题结构预览与同步方向,M6,§10,88,AC-C01 AC-C02 AC-C03 AC-C04 AC-G10,docs/design/v0.6/工作区图册/PNG/F07 标题结构预览与同步方向.png,docs/design/v0.6/工作区图册/SVG/F07 标题结构预览与同步方向.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F08,结构回写前预览,M6,§11,89,AC-C05 AC-G10,docs/design/v0.6/工作区图册/PNG/F08 结构回写前预览.png,docs/design/v0.6/工作区图册/SVG/F08 结构回写前预览.svg,已有对应场景,待逐项对照,screens/sync.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-F09,双向同步冲突,M6,§11,90,AC-C06 AC-G10,docs/design/v0.6/工作区图册/PNG/F09 双向同步冲突.png,docs/design/v0.6/工作区图册/SVG/F09 双向同步冲突.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F10,回写权限移交,M6,§11,91,AC-C06 AC-G10,docs/design/v0.6/工作区图册/PNG/F10 回写权限移交.png,docs/design/v0.6/工作区图册/SVG/F10 回写权限移交.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F11,歧义选文与手动定位,M5,§09,92,AC-B08 AC-B09 AC-U04,docs/design/v0.6/工作区图册/PNG/F11 歧义选文与手动定位.png,docs/design/v0.6/工作区图册/SVG/F11 歧义选文与手动定位.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-F12,来源删除与同步待处理,M6,§11,93,AC-C04 AC-G10,docs/design/v0.6/工作区图册/PNG/F12 来源删除与同步待处理.png,docs/design/v0.6/工作区图册/SVG/F12 来源删除与同步待处理.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G01,文本逐行差异,M8,§12.1,95,AC-C07 AC-F07,docs/design/v0.6/工作区图册/PNG/G01 文本逐行差异.png,docs/design/v0.6/工作区图册/SVG/G01 文本逐行差异.svg,已有对应场景,待逐项对照,screens/history.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-G02,Word 双页版本对照,M8,§12.1,96,AC-C07,docs/design/v0.6/工作区图册/PNG/G02 Word 双页版本对照.png,docs/design/v0.6/工作区图册/SVG/G02 Word 双页版本对照.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G03,脑图版本变化,M8,§12.1,97,AC-C07,docs/design/v0.6/工作区图册/PNG/G03 脑图版本变化.png,docs/design/v0.6/工作区图册/SVG/G03 脑图版本变化.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G04,与外部 Word 冲突,M3,§12,98,AC-C09 AC-F03,docs/design/v0.6/工作区图册/PNG/G04 与外部 Word 冲突.png,docs/design/v0.6/工作区图册/SVG/G04 与外部 Word 冲突.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G05,删除目录前的影响范围,M8,§13,99,AC-C08 AC-F07,docs/design/v0.6/工作区图册/PNG/G05 删除目录前的影响范围.png,docs/design/v0.6/工作区图册/SVG/G05 删除目录前的影响范围.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G06,废纸篓与还原,M8,§13,100,AC-A03 AC-C08 AC-F07,docs/design/v0.6/工作区图册/PNG/G06 废纸篓与还原.png,docs/design/v0.6/工作区图册/SVG/G06 废纸篓与还原.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G07,还原重名处理,M8,§13,101,AC-C08 AC-F07,docs/design/v0.6/工作区图册/PNG/G07 还原重名处理.png,docs/design/v0.6/工作区图册/SVG/G07 还原重名处理.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G08,崩溃后恢复草稿,M1,§12,102,AC-C06 AC-C09 AC-F08,docs/design/v0.6/工作区图册/PNG/G08 崩溃后恢复草稿.png,docs/design/v0.6/工作区图册/SVG/G08 崩溃后恢复草稿.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G09,保存失败与另存副本,M0,§12,103,AC-C09 AC-F08,docs/design/v0.6/工作区图册/PNG/G09 保存失败与另存副本.png,docs/design/v0.6/工作区图册/SVG/G09 保存失败与另存副本.svg,已有对应场景,待逐项对照,screens/conflict.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-G10,画布损坏与启动恢复,M4,§13,104,AC-C09,docs/design/v0.6/工作区图册/PNG/G10 画布损坏与启动恢复.png,docs/design/v0.6/工作区图册/SVG/G10 画布损坏与启动恢复.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G11,完整备份与内容范围,M8,§13.3,105,AC-F09,docs/design/v0.6/工作区图册/PNG/G11 完整备份与内容范围.png,docs/design/v0.6/工作区图册/SVG/G11 完整备份与内容范围.svg,已有对应场景,待逐项对照,screens/backups.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-G12,增量依赖与可恢复版本,M8,§13.3,106,AC-F09,docs/design/v0.6/工作区图册/PNG/G12 增量依赖与可恢复版本.png,docs/design/v0.6/工作区图册/SVG/G12 增量依赖与可恢复版本.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G13,迁移到新 Mac 与恢复预检,M8,§13.4,107,AC-C10 AC-F09,docs/design/v0.6/工作区图册/PNG/G13 迁移到新 Mac 与恢复预检.png,docs/design/v0.6/工作区图册/SVG/G13 迁移到新 Mac 与恢复预检.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G14,外接磁盘离线与补做,M8,§13.3,108,AC-F09,docs/design/v0.6/工作区图册/PNG/G14 外接磁盘离线与补做.png,docs/design/v0.6/工作区图册/SVG/G14 外接磁盘离线与补做.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G15,可选 iCloud Drive 备份,M8,§13.4,109,AC-F10,docs/design/v0.6/工作区图册/PNG/G15 可选 iCloud Drive 备份.png,docs/design/v0.6/工作区图册/SVG/G15 可选 iCloud Drive 备份.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G16,彻底删除与共享附件保护,M8,§13,110,AC-C08,docs/design/v0.6/工作区图册/PNG/G16 彻底删除与共享附件保护.png,docs/design/v0.6/工作区图册/SVG/G16 彻底删除与共享附件保护.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G17,增量链不完整与恢复中止,M8,§13.3,111,AC-F09,docs/design/v0.6/工作区图册/PNG/G17 增量链不完整与恢复中止.png,docs/design/v0.6/工作区图册/SVG/G17 增量链不完整与恢复中止.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-G18,恢复完成与关联核验,M8,§13.4,112,AC-C10 AC-F09,docs/design/v0.6/工作区图册/PNG/G18 恢复完成与关联核验.png,docs/design/v0.6/工作区图册/SVG/G18 恢复完成与关联核验.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-H01,图片范围、清晰度与隐私,M9,§13.1,114,AC-G11,docs/design/v0.6/工作区图册/PNG/H01 图片范围、清晰度与隐私.png,docs/design/v0.6/工作区图册/SVG/H01 图片范围、清晰度与隐私.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-H02,九种导出格式,M9,§13.1,115,AC-G11,docs/design/v0.6/工作区图册/PNG/H02 九种导出格式.png,docs/design/v0.6/工作区图册/SVG/H02 九种导出格式.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-H03,层级文本与导出预览,M9,§13.1,116,AC-G11,docs/design/v0.6/工作区图册/PNG/H03 层级文本与导出预览.png,docs/design/v0.6/工作区图册/SVG/H03 层级文本与导出预览.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-H04,JSON 追加导入与图标去重,M9,§13,117,AC-C10,docs/design/v0.6/工作区图册/PNG/H04 JSON 追加导入与图标去重.png,docs/design/v0.6/工作区图册/SVG/H04 JSON 追加导入与图标去重.svg,已有对应场景,待逐项对照,screens/preview-json.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-H05,XMind 工作表导入,M9,§13.2,118,AC-G12,docs/design/v0.6/工作区图册/PNG/H05 XMind 工作表导入.png,docs/design/v0.6/工作区图册/SVG/H05 XMind 工作表导入.svg,已有对应场景,待逐项对照,screens/preview-xmind.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-H06,XMind 导出兼容性预览,M9,§13.2,119,AC-G12,docs/design/v0.6/工作区图册/PNG/H06 XMind 导出兼容性预览.png,docs/design/v0.6/工作区图册/SVG/H06 XMind 导出兼容性预览.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-H07,Mac 打印与多页分割,M9,§13.1,120,AC-G11,docs/design/v0.6/工作区图册/PNG/H07 Mac 打印与多页分割.png,docs/design/v0.6/工作区图册/SVG/H07 Mac 打印与多页分割.svg,已有对应场景,待逐项对照,screens/print-preview.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-H08,按脑图选择迁移文件,M8,§13.3,121,AC-C10 AC-G11,docs/design/v0.6/工作区图册/PNG/H08 按脑图选择迁移文件.png,docs/design/v0.6/工作区图册/SVG/H08 按脑图选择迁移文件.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-H09,云端文件尚未下载,M8,§13.4,122,AC-F10,docs/design/v0.6/工作区图册/PNG/H09 云端文件尚未下载.png,docs/design/v0.6/工作区图册/SVG/H09 云端文件尚未下载.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I01,通用偏好,M1,§03.4,124,AC-U10,docs/design/v0.6/工作区图册/PNG/I01 通用偏好.png,docs/design/v0.6/工作区图册/SVG/I01 通用偏好.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I02,外观、主题与辅助功能,M1,§03.3,125,AC-U07 AC-U08 AC-U10,docs/design/v0.6/工作区图册/PNG/I02 外观、主题与辅助功能.png,docs/design/v0.6/工作区图册/SVG/I02 外观、主题与辅助功能.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I03,Markdown 编辑偏好,M2,§03.4,126,AC-M02 AC-U10,docs/design/v0.6/工作区图册/PNG/I03 Markdown 编辑偏好.png,docs/design/v0.6/工作区图册/SVG/I03 Markdown 编辑偏好.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I04,Word 编辑偏好,M3,§03.4,127,AC-U10,docs/design/v0.6/工作区图册/PNG/I04 Word 编辑偏好.png,docs/design/v0.6/工作区图册/SVG/I04 Word 编辑偏好.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I05,TXT 编辑偏好,M2,§03.4,128,AC-U10,docs/design/v0.6/工作区图册/PNG/I05 TXT 编辑偏好.png,docs/design/v0.6/工作区图册/SVG/I05 TXT 编辑偏好.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I06,脑图偏好,M4,§06.1,129,AC-U10,docs/design/v0.6/工作区图册/PNG/I06 脑图偏好.png,docs/design/v0.6/工作区图册/SVG/I06 脑图偏好.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I07,快捷键与作用域,M1,§03.4,130,AC-A06 AC-U09 AC-U10,docs/design/v0.6/工作区图册/PNG/I07 快捷键与作用域.png,docs/design/v0.6/工作区图册/SVG/I07 快捷键与作用域.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I08,快捷键冲突,M1,§03.4,131,AC-U09 AC-U10,docs/design/v0.6/工作区图册/PNG/I08 快捷键冲突.png,docs/design/v0.6/工作区图册/SVG/I08 快捷键冲突.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I09,窗口与分屏布局,M1,§03.2,132,AC-U05 AC-U08 AC-U10,docs/design/v0.6/工作区图册/PNG/I09 窗口与分屏布局.png,docs/design/v0.6/工作区图册/SVG/I09 窗口与分屏布局.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I10,当前笔记库与索引管理,M7,§02,133,AC-F06 AC-U10,docs/design/v0.6/工作区图册/PNG/I10 当前笔记库与索引管理.png,docs/design/v0.6/工作区图册/SVG/I10 当前笔记库与索引管理.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I11,附件目录与相对路径,M2,§04.1,134,AC-F04 AC-M03 AC-M04 AC-U10,docs/design/v0.6/工作区图册/PNG/I11 附件目录与相对路径.png,docs/design/v0.6/工作区图册/SVG/I11 附件目录与相对路径.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I12,历史与废纸篓偏好,M8,§12.1,135,AC-F07 AC-U10,docs/design/v0.6/工作区图册/PNG/I12 历史与废纸篓偏好.png,docs/design/v0.6/工作区图册/SVG/I12 历史与废纸篓偏好.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I13,备份计划与恢复入口,M8,§13.3,136,AC-F09 AC-U10,docs/design/v0.6/工作区图册/PNG/I13 备份计划与恢复入口.png,docs/design/v0.6/工作区图册/SVG/I13 备份计划与恢复入口.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I14,健康检查与空间占用,M8,§02.7,137,AC-F14 AC-U10,docs/design/v0.6/工作区图册/PNG/I14 健康检查与空间占用.png,docs/design/v0.6/工作区图册/SVG/I14 健康检查与空间占用.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I15,孤立附件核对与清理,M8,§02.7,138,AC-F14 AC-U10,docs/design/v0.6/工作区图册/PNG/I15 孤立附件核对与清理.png,docs/design/v0.6/工作区图册/SVG/I15 孤立附件核对与清理.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-I16,关于与许可入口,M10,§14,139,AC-A01 AC-C11 AC-U10,docs/design/v0.6/工作区图册/PNG/I16 关于与许可入口.png,docs/design/v0.6/工作区图册/SVG/I16 关于与许可入口.svg,已有对应场景,待逐项对照,screens/license.png,Linux Electron 实际操作截图，覆盖的是相关场景，非完整界面验收。
+UI-I17,关联健康与逐项修复,M8,§02.7,140,AC-B09 AC-F04 AC-F14 AC-U10,docs/design/v0.6/工作区图册/PNG/I17 关联健康与逐项修复.png,docs/design/v0.6/工作区图册/SVG/I17 关联健康与逐项修复.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J01,左右分屏与引用高亮,M5,§03.2,142,AC-A05 AC-B11 AC-U04 AC-U05,docs/design/v0.6/工作区图册/PNG/J01 左右分屏与引用高亮.png,docs/design/v0.6/工作区图册/SVG/J01 左右分屏与引用高亮.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J02,深色分屏工作区,M5,§03.3,143,AC-U05 AC-U07,docs/design/v0.6/工作区图册/PNG/J02 深色分屏工作区.png,docs/design/v0.6/工作区图册/SVG/J02 深色分屏工作区.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J03,上下分屏与来源定位,M5,§03.2,144,AC-B11 AC-U04 AC-U05,docs/design/v0.6/工作区图册/PNG/J03 上下分屏与来源定位.png,docs/design/v0.6/工作区图册/SVG/J03 上下分屏与来源定位.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J04,锁定笔记与节点属性,M5,§03.2,145,AC-A05 AC-U06,docs/design/v0.6/工作区图册/PNG/J04 锁定笔记与节点属性.png,docs/design/v0.6/工作区图册/SVG/J04 锁定笔记与节点属性.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J05,标签整理与独立窗口入口,M1,§03,146,AC-A05 AC-U03,docs/design/v0.6/工作区图册/PNG/J05 标签整理与独立窗口入口.png,docs/design/v0.6/工作区图册/SVG/J05 标签整理与独立窗口入口.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J06,独立笔记窗口,M1,§03,147,AC-A05 AC-U03,docs/design/v0.6/工作区图册/PNG/J06 独立笔记窗口.png,docs/design/v0.6/工作区图册/SVG/J06 独立笔记窗口.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J07,多窗口只读与接管编辑,M1,§03,148,AC-A05,docs/design/v0.6/工作区图册/PNG/J07 多窗口只读与接管编辑.png,docs/design/v0.6/工作区图册/SVG/J07 多窗口只读与接管编辑.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J08,退出前的未保存项目,M1,§12,149,AC-F08 AC-U09,docs/design/v0.6/工作区图册/PNG/J08 退出前的未保存项目.png,docs/design/v0.6/工作区图册/SVG/J08 退出前的未保存项目.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J09,固定标签与溢出列表,M1,§03,150,AC-F05 AC-U03,docs/design/v0.6/工作区图册/PNG/J09 固定标签与溢出列表.png,docs/design/v0.6/工作区图册/SVG/J09 固定标签与溢出列表.svg,未逐项确认,待对照,,以实测和工程记录为准。
+UI-J10,Mac 显示菜单,M1,§03.4,151,AC-U09,docs/design/v0.6/工作区图册/PNG/J10 Mac 显示菜单.png,docs/design/v0.6/工作区图册/SVG/J10 Mac 显示菜单.svg,未逐项确认,待对照,,以实测和工程记录为准。

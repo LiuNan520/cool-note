@@ -1,0 +1,23 @@
+
+Running 16 tests using 1 worker
+
+(node:22798) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/editors.spec.ts:7:1 › M2 | 切换四种视图不改原文，源码只改一句 (4.7s)
+  ✓   2 tests/e2e/editors.spec.ts:35:1 › M3 | 本地 SuperDoc 输入、存盘、重开和切换视图 (5.2s)
+  ✓   3 tests/e2e/features.spec.ts:24:1 › M4–M5 | 编辑卡片、切换布局、保存、重开、选文关联与返回 (4.7s)
+  ✓   4 tests/e2e/features.spec.ts:57:37 › M6–M7 | 短词检索、从编号标题生成脑图并核对标题回写 (3.9s)
+  ✓   5 tests/e2e/features.spec.ts:57:37 › M6 | 另一窗口解除同步后拒绝过期回写 (9.2s)
+  ✓   6 tests/e2e/features.spec.ts:104:1 › M8 | 通过桌面端备份、恢复至新目录并建立每日备份计划 (8.4s)
+  ✓   7 tests/e2e/features.spec.ts:132:1 › M9 | JSON 和 XMind 导出、导入预览及同名保留 (2.8s)
+  ✓   8 tests/e2e/features.spec.ts:160:1 › M8 | 历史命名、标记重要与恢复副本不影响当前笔记 (4.0s)
+  ✓   9 tests/e2e/features.spec.ts:188:1 › M4 / M9 | 编组与解组，真实图像、结构和 PDF 输出 (8.1s)
+  ✓  10 tests/e2e/files.spec.ts:6:1 › M1 | 保留未收录文件，三层目录、三种原件、改名与窗口隔离 (3.9s)
+  ✓  11 tests/e2e/m0.spec.ts:6:37 › M0 | 真实 TXT 建库、保存、重启并保留外部原位改写 (5.8s)
+  ✓  12 tests/e2e/m0.spec.ts:6:37 › M0 | 真实 TXT 建库、保存、重启并保留外部替换 (5.2s)
+  ✓  13 tests/e2e/recovery.spec.ts:6:1 › M10 | 本地服务被强制终止后保留输入和原租约，外部改写不被覆盖 (4.8s)
+  ✓  14 tests/e2e/settings.spec.ts:30:1 › M2 | 整表编辑、混合换行撤销、切换视图与重开不重复写回 (6.7s)
+  ✓  15 tests/e2e/settings.spec.ts:75:1 › M2 | Office 剪贴板表格预览与取消不会改动原件 (3.2s)
+  ✓  16 tests/e2e/settings.spec.ts:110:1 › M10 | 设置检索、冲突提示、离线许可和布局重置保留文档 (3.8s)
+
+  16 passed (1.4m)

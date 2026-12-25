@@ -1,0 +1,9 @@
+$ vitest run
+
+ RUN  v4.1.12 /workspace/cool-note
+
+
+ Test Files  19 passed (19)
+      Tests  79 passed (79)
+   Start at  09:56:50
+   Duration  4.06s (transform 1.31s, setup 0ms, import 2.97s, tests 5.25s, environment 2ms)
