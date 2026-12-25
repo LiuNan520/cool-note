@@ -15,7 +15,7 @@ export async function desktop(info: TestInfo) {
     const env = { ...process.env } as Record<string,string>
     delete env.ELECTRON_RUN_AS_NODE
     app = await electron.launch({
-      args: [resolve('.'), '--user-data-dir=' + join(root, 'profile'), '--disable-gpu', '--disable-background-networking'],
+      args: [resolve(process.env.COOL_NOTE_TEST_APP || '.'), '--user-data-dir=' + join(root, 'profile'), '--disable-gpu', '--disable-background-networking'],
       env, chromiumSandbox: process.platform !== 'linux', timeout: 20000
     })
     page = await app.firstWindow()

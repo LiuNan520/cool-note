@@ -154,3 +154,32 @@ test('按日、周、月保留恢复点，重合点只占一份', () => {
   expect(keep.size).toBeLessThanOrEqual(17)
   expect(new Set(points.filter(p => keep.has(p.id)).map(p => new Date(p.createdAt).getUTCMonth())).size).toBe(6)
 })
+
+test('同源恢复副本的增量保留和去重独立，原库的唯一备份仍可恢复', async () => {
+  const repo = join(temp, '备份')
+  mkdirSync(repo)
+  const docId = lib.create({ ...header(), name: '资料', parentId: lib.rootId, kind: 'txt' }).entry.id
+  const original = lib.open({ ...header(), docId, writable: true })
+  lib.save({ ...header(), docId, baseRev: original.rev, diskToken: original.diskToken,
+    leaseEpoch: original.leaseEpoch, editSeq: 1, content: '原库独有' })
+  const first = await createPoint(root, repo)
+  restorePoint(repo, first.id, recovered)
+  const clone = new Vault(recovered, join(temp, 'local'), 'open')
+  try {
+    const view = clone.open({ ...header(), docId, writable: true })
+    let { rev, diskToken } = view
+    for (let editSeq = 1; editSeq <= 8; editSeq++) {
+      const next = clone.save({ ...header(), docId, baseRev: rev, diskToken, editSeq,
+        leaseEpoch: view.leaseEpoch, content: '副本' + editSeq })
+      rev = next.rev
+      diskToken = next.diskToken
+      await createPoint(recovered, repo)
+    }
+    expect((await createPoint(root, repo)).id).toBe(first.id)
+    expect(listPoints(repo).find(p => p.id === first.id)?.complete).toBe(true)
+    const another = join(temp, '核对')
+    mkdirSync(another)
+    restorePoint(repo, first.id, another)
+    expect(readFileSync(join(another, '资料.txt'), 'utf8')).toBe('原库独有')
+  } finally { clone.close() }
+})

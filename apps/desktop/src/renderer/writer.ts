@@ -102,7 +102,7 @@ export class Writer {
     } catch (error) { this.draftError = '恢复草稿写入失败 · ' + reason(error) }
     finally { this.drafting = false; this.notify() }
   }
-  async flush(): Promise<boolean> {
+  async flush(syncGuard?:Pending['syncGuard']): Promise<boolean> {
     if (this.composing) return false
     this.syncView?.()
     if (this.protectedReason) return false
@@ -111,17 +111,17 @@ export class Writer {
       if (this.composing || this.protectedReason || code(this.problem) === 'CONFLICT') return false
       if (this.exporter && !await this.capture()) return false
       if (!this.saving && this.dirty) {
-        this.saving = this.write().finally(() => { this.saving = undefined; this.notify() })
+        this.saving = this.write(syncGuard).finally(() => { this.saving = undefined; this.notify() })
         this.notify()
       }
       if (!await this.saving) return false
     }
     return !this.dirty
   }
-  private async write() {
+  private async write(syncGuard?:Pending['syncGuard']) {
     this.problem = undefined
     const wasRetry = !!this.retry
-    const request = this.retry ??= { ...this.payload(), diskToken: this.doc.diskToken }
+    const request = this.retry ??= { ...this.payload(), diskToken: this.doc.diskToken, ...(syncGuard ? {syncGuard} : {}) }
     try {
       let receipt: SaveReceipt | undefined
       if (wasRetry) {

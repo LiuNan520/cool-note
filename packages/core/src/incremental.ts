@@ -1,8 +1,9 @@
 import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, unlinkSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { zipSync } from 'fflate'
+import { z } from 'zod'
 import { createBackup, outsideVault, restoreBackup, snapshotSchema, verifyBackup, type Snapshot } from './backup'
-import { fail, hash, readBytes, safeName, syncDirectory, validateDirectory, writeNew } from './files'
+import { fail, hash, identity, readBytes, safeName, syncDirectory, validateDirectory, writeNew } from './files'
 
 const max = 512 * 1024 * 1024
 const idPattern = /^[a-f0-9]{64}$/
@@ -10,7 +11,11 @@ const active = new Set<string>()
 export type Point = {
   id: string; vaultId: string; createdAt: number; bytes: number; count: number; complete: boolean
 }
-type Stored = { info: Point; snapshot: Snapshot }
+// A restored vault keeps its logical vaultId. Its physical root has a separate
+// retention lineage. Legacy points without an instanceId are never auto-pruned.
+const pointSchema = snapshotSchema.extend({ instanceId: z.string().regex(idPattern).optional() })
+type StoredSnapshot = z.infer<typeof pointSchema>
+type Stored = { info: Point; snapshot: StoredSnapshot }
 
 function repositoryPath(directory: string, create = false) {
   const path = validateDirectory(directory)
@@ -29,8 +34,8 @@ function readPoint(base: string, id: string) {
   if (!idPattern.test(id)) fail('INVALID_REQUEST')
   const data = readBytes(join(base, 'points', id), 32 * 1024 * 1024)
   if (data.digest !== id) fail('INVALID_FORMAT')
-  let snapshot: Snapshot
-  try { snapshot = snapshotSchema.parse(JSON.parse(data.bytes.toString())) }
+  let snapshot: StoredSnapshot
+  try { snapshot = pointSchema.parse(JSON.parse(data.bytes.toString())) }
   catch { fail('INVALID_FORMAT') }
   if (snapshot.files.reduce((n, f) => n + f.size, data.bytes.length) > max) fail('INVALID_FORMAT')
   return snapshot
@@ -94,11 +99,11 @@ export function retained(points: Point[]) {
   return keep
 }
 
-function prune(base: string, vaultId: string) {
+function prune(base: string, instanceId: string) {
   const points = inventory(base)
   if (points.some(p => !p.info.complete)) return
-  const keep = retained(points.filter(p => p.info.vaultId === vaultId).map(p => p.info))
-  const expired = points.filter(p => p.info.vaultId === vaultId && !keep.has(p.info.id))
+  const keep = retained(points.filter(p => p.snapshot.instanceId === instanceId).map(p => p.info))
+  const expired = points.filter(p => p.snapshot.instanceId === instanceId && !keep.has(p.info.id))
   const live = new Set(points.filter(p => !expired.includes(p)).flatMap(p => p.snapshot.files.map(f => f.sha256)))
   for (const p of expired) unlinkSync(join(base, 'points', p.info.id))
   syncDirectory(join(base, 'points'))
@@ -119,22 +124,25 @@ export async function createPoint(root: string, repository: string, includeTrash
   const work = mkdtempSync(join(base, '.writing-'))
   active.add(base)
   try {
+    const source = identity(root)
     const temp = join(work, 'whole.coolbackup')
     await createBackup(root, temp, includeTrash)
     const { meta, files } = verifyBackup(readBytes(temp, max).bytes)
-    const latest = inventory(base).find(p => p.info.vaultId === meta.vaultId)
+    if (identity(root) !== source) fail('CONFLICT')
+    const instanceId = hash(meta.vaultId + ':' + source)
+    const latest = inventory(base).find(p => p.snapshot.instanceId === instanceId)
     if (latest?.info.complete && sameContent(meta, latest.snapshot)) return { ...latest.info, created: false }
     for (const item of meta.files) {
       const dest = join(base, 'objects', item.sha256)
       if (!existsSync(dest)) publish(work, dest, files.get(item.path)!)
       objectBytes(base, item)
     }
-    const bytes = Buffer.from(JSON.stringify(meta))
+    const bytes = Buffer.from(JSON.stringify({ ...meta, instanceId }))
     const id = hash(bytes)
     publish(work, join(base, 'points', id), bytes)
     readPoint(base, id)
     // No cleanup during a concurrent writer or an interrupted backup.
-    if (readdirSync(base).filter(n => n.startsWith('.writing-')).length === 1) prune(base, meta.vaultId)
+    if (readdirSync(base).filter(n => n.startsWith('.writing-')).length === 1) prune(base, instanceId)
     return { ...pointInfo(id, meta, true), created: true }
   } finally {
     active.delete(base)
@@ -144,7 +152,7 @@ export async function createPoint(root: string, repository: string, includeTrash
 
 export function exportPoint(repository: string, pointId: string, target: string) {
   const base = repositoryPath(repository)
-  const point = readPoint(base, pointId)
+  const { instanceId: _instanceId, ...point } = readPoint(base, pointId)
   const parent = realpathSync.native(dirname(target))
   outsideVault(parent)
   const dest = join(parent, safeName(basename(target)))

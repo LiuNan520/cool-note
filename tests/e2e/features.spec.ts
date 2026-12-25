@@ -54,7 +54,7 @@ test('M4–M5 | 编辑卡片、切换布局、保存、重开、选文关联与�
   }finally{await ui.close()}
 })
 
-test('M6–M7 | 短词检索、从编号标题生成脑图并核对标题回写',async({},info)=>{
+for (const revoked of [false,true]) test(revoked?'M6 | 另一窗口解除同步后拒绝过期回写':'M6–M7 | 短词检索、从编号标题生成脑图并核对标题回写',async({},info)=>{
   const ui=await desktop(info)
   try{
     await ui.start();await ui.create()
@@ -70,10 +70,29 @@ test('M6–M7 | 短词检索、从编号标题生成脑图并核对标题回写'
     await expect(ui.page.locator('dialog strong')).toContainText('3 个标题')
     await ui.click('confirm-map')
     await expect(ui.page.locator('.card-name')).toHaveCount(4)
-    await ui.page.locator('.card-name').getByText('核心参数',{exact:true}).or(ui.page.locator('.card-name').filter({hasText:'核心参数'})).first().click()
+    await ui.page.locator('.card-name').filter({hasText:'核心参数'}).click()
     await ui.page.getByTestId('node-name').fill('核心线程数')
     await ui.page.locator('.map-sync').click()
     await ui.shot('sync')
+    if(revoked){
+      const pending=ui.app.waitForEvent('window')
+      await ui.app.evaluate(({Menu})=>Menu.getApplicationMenu()!.items.find(i=>i.label==='文件')!.submenu!.items.find(i=>i.label==='新建窗口')!.click())
+      const other=await pending
+      other.on('pageerror',e=>ui.exceptions.push(e.message))
+      await other.getByTestId('open-vault').click()
+      await other.getByTitle('并发编程 · 大纲',{exact:true}).first().click()
+      await other.locator('.map-sync').click()
+      await other.getByRole('button',{name:'解除同步',exact:true}).click()
+      await expect(other.locator('dialog')).toHaveCount(0)
+      await expect(other.getByTestId('map-status')).toHaveText('已保存')
+      await expect(other.locator('.map-sync')).toHaveCount(0)
+      await ui.page.bringToFront()
+      await button(ui,'确认回写标题').click()
+      await expect(ui.page.locator('dialog footer')).toContainText('原文未改动')
+      expect(await readFile(join(ui.vault,'并发编程.txt'),'utf8')).toBe(value)
+      expect(ui.exceptions).toEqual([])
+      return
+    }
     await button(ui,'确认回写标题').click()
     await expect.poll(()=>readFile(join(ui.vault,'并发编程.txt'),'utf8')).toBe(value.replace('核心参数','核心线程数'))
     await expect(ui.page.getByTestId('map-status')).toHaveText('已保存')

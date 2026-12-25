@@ -9,7 +9,7 @@ export interface ToolsProps {
   session: VaultSession
   current: Entry | null
   folderId: string
-  replaceText?: (expected:string,next:string)=>Promise<boolean>
+  replaceText?: (expected:string,next:string,guard:{mapId:string;rev:number})=>Promise<boolean>
   getText: () => (Range & {content:string}) | null
   flush: () => Promise<boolean>
   openEntry: (entry:Entry, range?:Range) => Promise<void>

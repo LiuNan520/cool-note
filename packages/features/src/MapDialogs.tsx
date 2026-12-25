@@ -133,15 +133,25 @@ export function planSync(graph:Graph,source:Source){
 export function SyncPanel({board,source,sessionId,run,notify,close,replace}:ActionProps&{
   board:BoardState;source:Source;replace?:ToolsProps['replaceText']
 }){
+  const [working,setWorking]=useState(false)
+  if(!board.graph.sync)return <p>{board.error||'正在解除同步…'}</p>
   const {graph,conflicts,pending,next,safe}=planSync(board.graph,source)
   const changed=graph.nodes.filter((n,i)=>n.name!==board.graph.nodes[i]?.name)
   async function apply(push=false,detach=false){
+    if(working)return
+    setWorking(true)
+    try{await confirm(push,detach)}finally{setWorking(false)}
+  }
+  async function confirm(push:boolean,detach:boolean){
     if(!await board.flush())throw new Error(board.error)
+    const current=await invoke(window.coolNote.library.map,{sessionId,id:board.entry.id})
+    if(current.entry.rev!==board.entry.rev||current.graph.sync?.docId!==source.entry.id||
+        (push&&current.graph.sync.mode!=='both'))throw new Error('脑图版本或同步关系已变化，原文未改动。请重新打开脑图。')
     const doc=await invoke(window.coolNote.library.text,{sessionId,id:source.entry.id})
     if(doc.content!==source.content||doc.entry.rev!==source.entry.rev)throw new Error('笔记有新的修改，请重新核对。')
     if(detach)board.change({...board.graph,sync:undefined,nodes:board.graph.nodes.map(n=>({...n,source:undefined}))})
     else if(push){
-      if(!safe||!await replace?.(doc.content,next))throw new Error('不能安全回写，请先打开来源笔记的可编辑视图。')
+      if(!safe||!await replace?.(doc.content,next,{mapId:current.entry.id,rev:current.entry.rev}))throw new Error('不能安全回写，请先打开来源笔记的可编辑视图。')
       const saved=await invoke(window.coolNote.library.text,{sessionId,id:source.entry.id})
       if(saved.content!==next)throw new Error('写入后原件已变化，请重新核对。')
       board.change(reconcile(board.graph,saved.content,saved.entry.kind,saved.entry.rev).graph)
@@ -150,7 +160,7 @@ export function SyncPanel({board,source,sessionId,run,notify,close,replace}:Acti
     close();notify(detach?'已转为独立脑图，原关联保留。':'已保存核对结果。')
   }
   return <>
-    <p>{source.entry.path} · 版本 {source.entry.rev} · {modes[board.graph.sync!.mode]}</p>
+    <p>{source.entry.path} · 版本 {source.entry.rev} · {modes[board.graph.sync.mode]}</p>
     <div className="result-list">
       {changed.map(n=><p key={n.id}>笔记 → 脑图　{n.source?.ordinal!+1}. {n.name}</p>)}
       {pending.map(n=><p key={n.id}>脑图改动　{n.source?.baseline} → {n.name}</p>)}
@@ -159,9 +169,9 @@ export function SyncPanel({board,source,sessionId,run,notify,close,replace}:Acti
     </div>
     <p>仅更新已核对的标题。章节增删或位置变化会暂停回写。</p>
     <div className="row">
-      <button onClick={()=>run(()=>apply(false,true))}>解除同步</button>
+      <button disabled={working} onClick={()=>run(()=>apply(false,true))}>解除同步</button>
       {graph.sync?.mode!=='independent'&&<button className="secondary" onClick={()=>run(()=>apply())}>更新脑图</button>}
-      {graph.sync?.mode==='both'&&<button className="primary" disabled={!safe||!replace||source.content===next} onClick={()=>run(()=>apply(true))}>确认回写标题</button>}
+      {graph.sync?.mode==='both'&&<button className="primary" disabled={working||!safe||!replace||source.content===next} onClick={()=>run(()=>apply(true))}>确认回写标题</button>}
     </div>
     {!replace&&graph.sync?.mode==='both'&&<p>请将来源笔记设为当前可编辑标签页，再从此处确认回写。</p>}
   </>

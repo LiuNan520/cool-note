@@ -305,6 +305,14 @@ export class Vault {
     if (!this.db.prepare("SELECT id FROM entries WHERE id=? AND state='live'").get(req.docId)) fail('CONFLICT')
     const row = this.row(req.docId)
     if (row.rev !== req.baseRev || req.diskToken !== lease.token || !row.parentId) fail('CONFLICT')
+    // A second window can revoke this map's ownership while a preview is open.
+    // This check and prepare() run synchronously in the sole vault process.
+    if (req.syncGuard) {
+      const allowed = this.db.prepare(`SELECT 1 FROM sync_owners s JOIN entries e ON s.mapId=e.id
+        WHERE s.docId=? AND s.mapId=? AND e.rev=? AND e.state='live' AND e.kind='map'`)
+        .get(req.docId, req.syncGuard.mapId, req.syncGuard.rev)
+      if (!allowed) fail('CONFLICT')
+    }
     const path = this.pathFor(row.id)
     const disk = readBytes(path)
     if (disk.diskId !== lease.diskId || disk.digest !== lease.digest) fail('CONFLICT')

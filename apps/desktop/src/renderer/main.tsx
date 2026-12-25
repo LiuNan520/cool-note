@@ -324,10 +324,10 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
     }}/>}
     <Tools ref={tools} session={session} current={current?.entry ?? null} folderId={folder}
       getText={()=>current?.view?.getText() ?? null} flush={flushDocs} openEntry={openEntry} refresh={async()=>refresh()}
-      replaceText={async(expected,next)=>{
-        if (!current || current.composing || current.doc.readOnly || current.doc.kind==='docx' ||
+      replaceText={async(expected,next,guard)=>{
+        if (!current || current.composing || current.dirty || current.doc.readOnly || current.doc.kind==='docx' ||
           current.content.replace(/\r\n?/g,'\n')!==expected || !current.view?.replace(next)) return false
-        return current.flush()
+        return current.flush(guard)
       }}/>
   </>
 }

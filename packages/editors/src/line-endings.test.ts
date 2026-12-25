@@ -19,9 +19,9 @@ it('整表转换撤销时还原表格内部的混合换行，重做仍能还原�
   const editor={
     state:EditorState.create({doc:source.replace(/\r\n?/g,'\n'),extensions:[history(),invertedEffects.of(tr=>inverseBreaks(raw,tr))]}),
     dispatch(tr:Transaction){
+      editor.state=tr.state
       const effect=tr.effects.find(e=>e.is(tableBreaks))
       raw=applyTextEdits(raw,tr.startState.doc,tr.changes,'\r\n',effect?.value)
-      editor.state=tr.state
     }
   }
   editor.dispatch(editor.state.update({

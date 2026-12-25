@@ -25,6 +25,8 @@ export const schemas = {
   'tree.trash': write.extend({ id, baseRev: seq }),
   'tree.trashList': session,
   'tree.restore': write.extend({ id, parentId: id.optional(), name: name.optional() }),
+  'history.create': write.extend({docId:id,baseRev:seq,name,important:z.boolean().optional()}),
+  'history.mark': write.extend({docId:id,id,name:name.optional(),important:z.boolean()}),
   'history.list': session.extend({ docId: id }),
   'history.read': session.extend({ docId: id, id }),
   'attachment.put': write.extend({ docId: id, name, content: text }),
@@ -57,8 +59,8 @@ export const schemas = {
   'tree.create': write.extend({ parentId: id, name, kind }),
   'document.open': session.extend({ docId: id, writable: z.boolean(), encoding: z.enum(['GB18030','UTF-8']).optional() }),
   'document.release': write.extend({docId:id, leaseEpoch:seq}),
-  'document.save': edit.extend({ diskToken: z.string().min(1).max(256) }),
-  'document.saveCopy': write.extend({ docId: id, parentId: id, name, content: text }),
+  'document.save': edit.extend({ diskToken: z.string().min(1).max(256),syncGuard:z.object({mapId:id,rev:seq}).strict().optional() }),
+  'document.saveCopy': write.extend({ docId: id, parentId: id, name, content: text, historyId:id.optional() }),
   'draft.put': edit,
   'operation.status': session.extend({ opId: id }),
   'events.subscribe': session.extend({ afterSeq: seq })
@@ -168,7 +170,9 @@ export interface Results {
   'tree.trash': { id: string }
   'tree.trashList': { items: Entry[] }
   'tree.restore': { entry: Entry }
-  'history.list': { items: { id: string; rev: number; createdAt: number; name?: string | null }[] }
+  'history.create': {id:string;rev:number;createdAt:number;name:string|null}
+  'history.mark': {done:boolean}
+  'history.list': { items: { id: string; rev: number; createdAt: number; name?: string | null;important?:boolean }[] }
   'history.read': { content: string }
   'attachment.put': { path: string }
   'attachment.read': { mime: string; content: string }
