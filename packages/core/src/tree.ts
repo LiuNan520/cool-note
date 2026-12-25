@@ -1,4 +1,4 @@
-import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, renameSync, unlinkSync } from 'node:fs'
+import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, renameSync, rmdirSync, unlinkSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import type { Entry } from '@cool-note/contracts'
 import type { Vault } from './vault'
@@ -32,10 +32,17 @@ export function setupTree(v: Vault) {
   v.db.exec(`CREATE TABLE IF NOT EXISTS trash(id TEXT PRIMARY KEY REFERENCES entries(id), path TEXT NOT NULL, deletedAt INTEGER NOT NULL)`)
   for (const row of v.db.prepare("SELECT opId,intent FROM journal WHERE state='moving'").all()) {
     const plan: Plan = JSON.parse(String(row.intent))
-    const { from, to } = paths(v, plan)
     const opId = String(row.opId)
-    if (!existsSync(from) && existsSync(to) && identity(to) === plan.original.diskId) commit(v, plan, opId)
-    else v.db.prepare("UPDATE journal SET state='conflict' WHERE opId=?").run(opId)
+    try {
+      const { from, to } = paths(v, plan)
+      if (!existsSync(from) && existsSync(to) && identity(to) === plan.original.diskId) {
+        commit(v, plan, opId)
+        continue
+      }
+    } catch {
+      // An external move or a now-missing parent is a conflict for just this operation.
+    }
+    v.db.prepare("UPDATE journal SET state='conflict' WHERE opId=?").run(opId)
   }
 }
 export function changeTree(v: Vault, action: Action, req: Params) {
@@ -65,27 +72,49 @@ export function changeTree(v: Vault, action: Action, req: Params) {
   }
   const plan: Plan = { action, original, name, parentId, oldPath: action === 'restore' ? '' : v.entry(id).path }
   const logical = original.kind === 'map'
+  let caseOnly = false
   if (!logical) {
     const { from, to } = paths(v, plan)
     if (identity(from) !== original.diskId) fail('CONFLICT')
-    if (from !== to && lstatSync(to, { throwIfNoEntry: false }) &&
-      !(dirname(from) === dirname(to) && identity(to) === original.diskId
-      && !readdirSync(dirname(to)).includes(basename(to)))) fail('NAME_EXISTS')
+    if (from !== to && lstatSync(to, { throwIfNoEntry: false })) {
+      caseOnly = dirname(from) === dirname(to) && v.nameKey(basename(from)) === v.nameKey(basename(to))
+        && identity(to) === original.diskId && !readdirSync(dirname(to)).includes(basename(to))
+      if (!caseOnly) fail('NAME_EXISTS')
+    }
   }
   v.db.prepare("INSERT INTO journal(opId,fingerprint,state,intent) VALUES(?,?,'moving',?)")
     .run(opId, fingerprint, JSON.stringify(plan))
   if (!logical) {
-    const { from, to } = paths(v, plan)
-    if (from !== to) {
-      if (original.kind === 'folder' || existsSync(to)) renameSync(from, to)
-      else {
-        linkSync(from, to)
-        if (identity(to) !== original.diskId || identity(from) !== original.diskId) fail('CONFLICT')
-        unlinkSync(from)
+    let moved = false
+    try {
+      const { from, to } = paths(v, plan)
+      if (from !== to) {
+        if (identity(from) !== original.diskId) fail('CONFLICT')
+        if (caseOnly) {
+          if (identity(to) !== original.diskId || readdirSync(dirname(to)).includes(basename(to))) fail('NAME_EXISTS')
+          renameSync(from, to)
+        } else if (original.kind === 'folder') {
+          // Reserve a previously absent directory. A competing mkdir must win exclusively.
+          mkdirSync(to, { mode: 0o700 })
+          const reservation = identity(to)
+          try { renameSync(from, to) }
+          catch (error) {
+            if (existsSync(to) && identity(to) === reservation && !readdirSync(to).length) rmdirSync(to)
+            throw error
+          }
+        } else {
+          linkSync(from, to)
+          if (identity(to) !== original.diskId || identity(from) !== original.diskId) fail('CONFLICT')
+          unlinkSync(from)
+        }
+        moved = true
+        syncDirectory(dirname(to))
+        syncDirectory(dirname(from))
+        if (identity(to) !== original.diskId) fail('CONFLICT')
       }
-      syncDirectory(dirname(to))
-      syncDirectory(dirname(from))
-      if (identity(to) !== original.diskId) fail('CONFLICT')
+    } catch (error) {
+      if (!moved) v.db.prepare("UPDATE journal SET state='conflict' WHERE opId=?").run(opId)
+      throw error
     }
   }
   return commit(v, plan, opId)
