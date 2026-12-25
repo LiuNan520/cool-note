@@ -15,6 +15,8 @@ import { Tree, type NewMenu } from './tree'
 import { DocumentView, CopyDialog } from './document'
 import './styles.css'
 
+const offline='笔记库目录离线，请重新连接后再保存。'
+const serviceDown='暂时无法写入，请检查本地服务和目录权限。'
 const mac = navigator.platform.startsWith('Mac')
 function Title({ toggle, children }: { toggle?: () => void; children?: React.ReactNode }) {
   return <header className={'titlebar' + (mac ? ' mac' : '')}>
@@ -45,6 +47,11 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
   const active = tabs.get(activeId)
   const split = tabs.get(second)
   const current = (!zen && split && focused===second ? split : active)
+  useEffect(() => {
+    if (!current) return
+    void call(window.coolNote.library.mark,{sessionId,opId:id(),id:current.entry.id,visited:true})
+      .catch(()=>fail('暂时无法记录最近访问。'))
+  },[sessionId,current?.entry.id])
   const busy = useRef(false)
   const mounted = useRef(true)
   const [width, setWidth] = useState(innerWidth)
@@ -61,6 +68,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
     const unsubscribe = window.coolNote.events.subscribe({ ...envelope(), sessionId, afterSeq: session.seq }, event => {
       if (event.sessionId !== sessionId) return
       if (event.type === 'changed' || event.type === 'recovered') {
+        if (event.type==='recovered') fail(previous=>previous===offline||previous===serviceDown?'':previous)
         refresh()
         if (event.origin !== sessionId) {
           for (const tab of tabs.values()) {
@@ -69,7 +77,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
             void checkExternal(tab)
           }
         }
-      } else fail(event.type === 'offline' ? '笔记库目录离线，请重新连接后再保存。' : '暂时无法写入，请检查本地服务和目录权限。')
+      } else fail(event.type === 'offline' ? offline : serviceDown)
     })
     return () => { mounted.current=false; unsubscribe(); window.removeEventListener('resize',resize); tabs.forEach(tab => tab.dispose()) }
   }, [])
@@ -116,7 +124,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
         if (!mounted.current) return
         // While a deferred draft exists, this view cannot write over it.
         const recovery = doc.draft && doc.draft.content !== doc.content
-        tab = new Writer(sessionId, {...entry,rev:doc.rev}, recovery ? { ...doc, readOnly: true } : doc, notify)
+        tab = new Writer(sessionId, {...entry,rev:doc.rev}, recovery ? { ...doc, readOnly: true } : doc, notify,!doc.readOnly)
         tabs.set(entry.id,tab)
         if (recovery) setCopy({ writer: tab, draft: true })
       }
@@ -142,7 +150,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
         encoding:tab.doc.encoding==='GB18030'?'GB18030':undefined})
       if (!mounted.current || tabs.get(tab.entry.id)!==tab) return
       const recovery=doc.draft && doc.draft.content!==doc.content
-      const replacement=new Writer(sessionId,tab.entry,recovery?{...doc,readOnly:true}:doc,notify)
+      const replacement=new Writer(sessionId,tab.entry,recovery?{...doc,readOnly:true}:doc,notify,!doc.readOnly)
       tabs.set(tab.entry.id,replacement)
       if (recovery) setCopy({writer:replacement,draft:true})
       tab.dispose(); notify()
@@ -152,7 +160,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
   }
   function remove(tab: Writer) {
     tab.dispose(); tabs.delete(tab.entry.id)
-    if (!tab.doc.readOnly) void call(window.coolNote.document.release,{
+    if (tab.ownsLease) void call(window.coolNote.document.release,{
       sessionId, opId:id(), docId:tab.entry.id, leaseEpoch:tab.doc.leaseEpoch,
     }).catch(()=>fail('未能释放编辑权限，请重新打开笔记库。'))
     if (tab.entry.id===second) setSecond('')

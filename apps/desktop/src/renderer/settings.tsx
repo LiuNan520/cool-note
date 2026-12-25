@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Licenses } from './licenses'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { Dialog } from '../../../../packages/ui/src/controls'
@@ -20,6 +21,7 @@ export function Settings({session,close,backup,health}: {
 }) {
   const prefs = usePrefs()
   const [query, search] = useState('')
+  const [licenses,showLicenses] = useState(false)
   const [confirmReset, reset] = useState(false)
   const fields: [string, React.ReactNode][] = [
     ['外观主题',<select aria-label="外观主题" value={prefs.theme} onChange={e => prefs.patch({theme:e.target.value as Preferences['theme']})}>
@@ -36,6 +38,7 @@ export function Settings({session,close,backup,health}: {
     ['Markdown 打字机模式',<input type="checkbox" checked={prefs.typewriter} onChange={e => prefs.patch({typewriter:e.target.checked})}/>],
     ['Word 完整工具栏',<input type="checkbox" checked={prefs.wordFull} onChange={e => prefs.patch({wordFull:e.target.checked})}/>],
     ['文件树宽度 · ' + prefs.treeWidth + ' px',<input type="range" min={180} max={600} value={prefs.treeWidth} onChange={e => prefs.patch({treeWidth:Number(e.target.value)})}/>],
+    ['第三方许可与声明',<button data-testid="licenses" className="secondary" onClick={()=>showLicenses(true)}>查看离线许可</button>],
     ['当前笔记库 · ' + session.name,<span className="row"><button className="secondary" onClick={health}>健康检查</button><button className="secondary" onClick={backup}>备份与恢复</button></span>],
   ]
   const visible = fields.filter(([label]) => label.toLowerCase().includes(query.trim().toLowerCase()))
@@ -46,6 +49,7 @@ export function Settings({session,close,backup,health}: {
         {!visible.length && <p>没有符合的设置。</p>}</div>
       {!query && <small>快捷键　⌘P 快速打开　⌘⇧F 搜索　⌘S 保存　⌘⇧T 恢复标签　⌘, 设置</small>}
     </div>
+    {licenses && <Licenses close={()=>showLicenses(false)}/>}
     <footer>{confirmReset ? <><span className="grow">仅重置应用偏好和文件树宽度</span>
       <button onClick={() => reset(false)}>取消</button><button className="secondary" onClick={() => { prefs.patch(defaults); reset(false) }}>确认重置</button></> :
       <><button onClick={() => reset(true)}>恢复默认设置</button><span className="grow"/><button className="primary" onClick={close}>完成</button></>}</footer>

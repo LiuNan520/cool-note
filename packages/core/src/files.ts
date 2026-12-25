@@ -110,7 +110,7 @@ export interface Manifest {
   formatVersion: 1
   createdAt: number
 }
-export function prepareRoot(root: string, mode: 'create' | 'open', name?: string) {
+export function prepareRoot(root: string, mode: 'create' | 'open', name?: string, expectedId?: string) {
   if (root === parse(root).root || isInternal(basename(root))) fail('UNSAFE_PATH')
   validateDirectory(root)
   const meta = join(root, '.coolnote')
@@ -126,12 +126,14 @@ export function prepareRoot(root: string, mode: 'create' | 'open', name?: string
     const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
     if (!manifest || manifest.formatVersion !== 1 || !uuid.test(manifest.vaultId)
       || !uuid.test(manifest.rootId) || typeof manifest.name !== 'string') fail('INVALID_FORMAT')
+    if (expectedId && manifest.vaultId !== expectedId) fail('OFFLINE')
     regular(dbPath)
     for (const suffix of ['-wal', '-shm', '-journal']) {
       if (lstatSync(dbPath + suffix, { throwIfNoEntry: false })) regular(dbPath + suffix)
     }
     return { meta, dbPath, manifest, fresh: false }
   }
+  if (expectedId) fail('OFFLINE')
   if (mode === 'create' && readdirSync(root).some(n => n !== '.DS_Store')) fail('NAME_EXISTS')
   rejectNestedLibrary(root)
   const manifest: Manifest = {

@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { watch, type FSWatcher } from 'node:fs'
 import { failure, schemas, success, type Method, type VaultEvent } from '@cool-note/contracts'
-import { Vault } from '../../../../packages/core/src/vault'
+import { Vault, type ResumeSession } from '../../../../packages/core/src/vault'
 import { errorCode, fail, identity } from '../../../../packages/core/src/files'
 
 import { changeTree, historyList, historyRead, trashList } from '../../../../packages/core/src/tree'
 import { extend } from '../../../../packages/extras/src/extension'
 import { putAttachment, readAttachment } from '../../../../packages/core/src/attachments'
+import { checkPlan, type Plan } from './schedule'
+import { createPoint } from '../../../../packages/core/src/incremental'
 const port = process.parentPort
 type Library = { vault: Vault; watcher?: FSWatcher; timer?: NodeJS.Timeout }
 const sessions = new Map<string, Library>()
@@ -41,7 +43,7 @@ function observe(lib: Library) {
   } catch { /* Manual listing and save-time fingerprint checks remain available. */ }
 }
 type Call = {
-  id: string; method: Method; input: unknown; grant?: { root: string; identity: string; dataDir: string }
+  id: string; method: Method; input: unknown; grant?: { root: string; identity: string; dataDir: string; resume?: ResumeSession; expectedId?: string }
 }
 function execute({ method, input, grant }: Call) {
   const parsed = schemas[method].safeParse(input)
@@ -56,10 +58,12 @@ function execute({ method, input, grant }: Call) {
         if (req.mode === 'create') fail('NAME_EXISTS')
         lib.vault.checkRoot()
       } else {
-        lib = { vault: new Vault(grant.root, grant.dataDir, req.mode, req.name) }
+        lib = { vault: new Vault(grant.root, grant.dataDir, req.mode, req.name, undefined, grant.expectedId) }
         observe(lib)
       }
-      const sessionId = randomUUID()
+      if (grant.expectedId && grant.expectedId !== lib.vault.vaultId) fail('OFFLINE')
+      const sessionId = grant.resume?.sessionId ?? randomUUID()
+      if (grant.resume) lib.vault.resume(grant.resume)
       sessions.set(sessionId, lib)
       return success(method, req.requestId, lib.vault.session(sessionId))
     }
@@ -125,6 +129,33 @@ function execute({ method, input, grant }: Call) {
   }
 }
 port.on('message', ({ data }) => {
-  if (data.release) release(data.release)
-  else port.postMessage({ id: data.id, reply: execute(data) })
+  if (data.scheduledBackup) {
+    const plan = data.scheduledBackup as Plan
+    void (async () => {
+      try {
+        checkPlan(plan)
+        await createPoint(plan.root, plan.repository, plan.includeTrash)
+        checkPlan(plan)
+        port.postMessage({ ok: true })
+      } catch (error) { port.postMessage({ error: errorCode(error) }) }
+    })()
+  }
+  else if (data.release) release(data.release)
+  else {
+    const reply = execute(data)
+    const { docId, sessionId } = data.input
+    if (reply.ok && ['document.open','document.save','document.release'].includes(data.method)) {
+      const hint = sessions.get(sessionId)?.vault.leaseHint(docId, sessionId)
+      port.postMessage({ sessionId, docId, hint })
+    }
+    if (reply.ok && data.grant?.resume) {
+      const resume: ResumeSession = data.grant.resume
+      const owner = resume.sessionId
+      for (const item of resume.leases) {
+        const hint = sessions.get(owner)?.vault.leaseHint(item.docId, owner)
+        port.postMessage({ sessionId: owner, docId: item.docId, hint })
+      }
+    }
+    port.postMessage({ id: data.id, reply })
+  }
 })

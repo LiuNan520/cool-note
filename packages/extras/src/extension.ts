@@ -113,7 +113,7 @@ export function extend(v:Vault,method:Method,req:unknown):DataOf<Method>{
       const r=schemas[method].parse(req)
       return commit(v,method,r,()=>({entries:r.maps.map(({name,graph})=>{
         delete graph.sync
-        graph.nodes.forEach(n=>{delete n.source})
+        graph.nodes.forEach(n=>{delete n.source;n.links=[]})
         return createMap(v,r.parentId,name,graph,true)
       })}))
     }

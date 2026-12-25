@@ -34,7 +34,7 @@ export class Writer {
   private disposed = false
 
   constructor(readonly sessionId: string, public entry: Entry, public doc: OpenedDocument,
-    private notify: () => void) {
+    private notify: () => void, readonly ownsLease = !doc.readOnly) {
     this.content = doc.content
     this.committed = this.editSeq = doc.draft?.editSeq ?? 0
   }
@@ -126,6 +126,10 @@ export class Writer {
       let receipt: SaveReceipt | undefined
       if (wasRetry) {
         const state = await call(window.coolNote.operation.status, { sessionId: this.sessionId, opId: request.opId })
+        if (state.state === 'unknown' && request.editSeq!==this.editSeq) {
+          this.retry = undefined
+          return true
+        }
         if (state.state === 'conflict') throw { code: 'CONFLICT' }
         // A pending operation can be resumed by replaying the same opId and payload.
         if (state.state === 'committed') receipt = state.receipt as SaveReceipt

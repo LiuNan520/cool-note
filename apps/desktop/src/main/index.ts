@@ -4,9 +4,11 @@ import { realpathSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { failure, schemas, success, type Method, type Reply, type VaultEvent, type VaultSession, type DataOf } from '@cool-note/contracts'
+import type { ResumeLease, ResumeSession } from '../../../../packages/core/src/vault'
 import { errorCode, identity } from '../../../../packages/core/src/files'
 
 import { recent, remember, forget, authorize } from './recent'
+import { startSchedule, planStatus, updatePlan, forgetPlan } from './automatic'
 import { installMenu } from './menu'
 import { transfer } from '../../../../packages/extras/src/system'
 
@@ -16,17 +18,26 @@ const assets = join(__dirname, 'renderer')
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: {
   standard: true, secure: true, supportFetchAPI: true, corsEnabled: true,
 } }])
-type Grant = { id: string; mode: 'create' | 'open'; root: string; identity: string; expires: number }
-type Client = { win: BrowserWindow; grant?: Grant; sessionId?: string; closing?: string; opening?: boolean; root?: string; identity?: string; initial?: DataOf<'system.initial'> }
+type Grant = { id: string; mode: 'create' | 'open'; root: string; identity: string; expires: number; vaultId?: string; resume?: ResumeSession }
+type Client = { win: BrowserWindow; leases: Map<string,ResumeLease>; offline?: boolean; grant?: Grant; sessionId?: string; closing?: string; opening?: boolean; root?: string; identity?: string; initial?: DataOf<'system.initial'> }
 const clients = new Map<number, Client>()
 let service: Electron.UtilityProcess | undefined
+let restoring: Promise<void> | undefined
+let restarts: number[] = []
 const pending = new Map<string, (reply?: Reply<Method>) => void>()
 
 function localService() {
   if (service) return service
   const child = utilityProcess.fork(join(__dirname, 'service.cjs'), [], { serviceName: 'Cool Note Library' })
-  child.on('message', (msg: { id: string; reply?: Reply<Method>; event?: VaultEvent }) => {
-    if (msg.event) {
+  child.on('message', (msg: { id: string; reply?: Reply<Method>; event?: VaultEvent; sessionId?: string; docId?: string; hint?: ResumeLease }) => {
+    if (msg.sessionId && msg.docId) {
+      // Capability material is never part of the renderer reply.
+      for (const c of clients.values()) {
+        if (c.sessionId !== msg.sessionId) continue
+        if (msg.hint) c.leases.set(msg.docId, msg.hint)
+        else c.leases.delete(msg.docId)
+      }
+    } else if (msg.event) {
       for (const c of clients.values()) {
         if (c.sessionId === msg.event.sessionId) c.win.webContents.send('cool:event', msg.event)
       }
@@ -35,11 +46,16 @@ function localService() {
   child.on('exit', () => {
     service = undefined
     for (const complete of pending.values()) complete()
-    for (const c of clients.values()) {
-      if (c.sessionId) c.win.webContents.send('cool:event', { type: 'service-down', sessionId: c.sessionId, seq: 0 })
-      c.sessionId = undefined
-      c.initial = undefined
+    if (quitting) return
+    const attached = [...clients.values()].filter(c => c.sessionId && !c.win.isDestroyed())
+    for (const client of attached) {
+      client.offline = true
+      client.win.webContents.send('cool:event', { type: 'service-down', sessionId: client.sessionId, seq: 0 })
     }
+    restarts = restarts.filter(t => t > Date.now() - 60_000)
+    if (!attached.length || restoring || restarts.length >= 3) return
+    restarts.push(Date.now())
+    restoring = Promise.allSettled(attached.map(restoreSession)).then(() => { restoring = undefined })
   })
   service = child
   return child
@@ -54,10 +70,27 @@ function send(method: Method, input: { requestId: string }, grant?: Grant) {
     })
     try {
       child.postMessage({ method, input, id, grant: grant && {
-        root: grant.root, identity: grant.identity, dataDir: realpathSync.native(app.getPath('userData'))
+        root: grant.root, identity: grant.identity, resume: grant.resume, expectedId: grant.vaultId, dataDir: realpathSync.native(app.getPath('userData'))
       } })
     } catch { pending.get(id)?.() }
   })
+}
+async function restoreSession(client: Client) {
+  const { root, identity: rootIdentity, sessionId } = client
+  const vaultId = client.initial?.session?.vaultId
+  if (!root || !rootIdentity || !sessionId || !vaultId) return
+  const req = { protocol: 1, requestId: randomUUID(), mode: 'open', grantId: randomUUID() }
+  const result = await send('vault.open', req, {
+    id: req.grantId, mode: 'open', expires: Date.now() + 30_000, root, identity: rootIdentity, vaultId,
+    resume: { vaultId, sessionId, leases: [...client.leases.values()] },
+  })
+  if (!result.ok || !('sessionId' in result.data)) return
+  if (client.win.isDestroyed() || client.sessionId !== sessionId) {
+    service?.postMessage({ release: sessionId })
+    return
+  }
+  client.offline = false
+  client.win.webContents.send('cool:event', { sessionId, type: 'recovered', seq: result.data.seq })
 }
 function trusted(event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) {
   const client = clients.get(event.sender.id)
@@ -72,6 +105,8 @@ async function bind(client: Client, grant: Grant, requestId: string, name?: stri
     if (res.ok && 'sessionId' in res.data) {
       if (client.sessionId) service?.postMessage({ release: client.sessionId })
       const session = res.data as VaultSession
+      client.offline = false
+      client.leases.clear()
       client.sessionId = session.sessionId
       client.initial = { session }
       client.root = grant.root
@@ -93,12 +128,16 @@ function handle(method: Method) {
     const client = trusted(event)
     if (!client) return failure(method, req.requestId, 'PERMISSION_DENIED')
     try {
+      if (restoring) await restoring
       if (method === 'system.initial') return success(method, req.requestId, client.initial ?? {})
       if (method === 'vault.recent') return success(method, req.requestId, {
         items: recent().map(({ id, name }) => ({ id, name }))
       })
       if (method === 'vault.forget') {
-        forget(schemas[method].parse(input).id)
+        const id = schemas[method].parse(input).id
+        const record = recent().find(v => v.id === id)
+        if (record) forgetPlan({ root: record.root, rootId: record.identity, vaultId: record.vaultId })
+        forget(id)
         return success(method, req.requestId, { done: true })
       }
       if (method === 'vault.reopen') {
@@ -131,6 +170,19 @@ function handle(method: Method) {
       if (method === 'transfer.restore') return await transfer(client.win, method, req)
       if (!('sessionId' in req) || req.sessionId !== client.sessionId || client.opening)
         return failure(method, req.requestId, 'LEASE_EXPIRED')
+      if (client.offline) return failure(method, req.requestId, 'SERVICE_DOWN')
+      if (method === 'document.save') {
+        const save = schemas[method].parse(input)
+        const hint = client.leases.get(save.docId)
+        if (hint?.lease.epoch === save.leaseEpoch) hint.pendingOp = save.opId
+      }
+      if (method === 'transfer.plan' || method === 'transfer.schedule') {
+        if (!client.root || !client.identity || !client.initial?.session) return failure(method, req.requestId, 'OFFLINE')
+        const auth = { root: client.root, rootId: client.identity, vaultId: client.initial.session.vaultId }
+        const status = method === 'transfer.plan' ? planStatus(auth)
+          : await updatePlan(client.win, auth, schemas[method].parse(input), () => client.sessionId === req.sessionId && !client.opening)
+        return success(method, req.requestId, status)
+      }
       if (method.startsWith('transfer.')) {
         if (!client.root || identity(client.root) !== client.identity) return failure(method, req.requestId, 'OFFLINE')
         return await transfer(client.win, method, req, client.root)
@@ -158,7 +210,7 @@ function newWindow(initial?: DataOf<'system.initial'>, parent?: Client) {
       nodeIntegration: false, spellcheck: false, webviewTag: false }
   })
   const id = win.webContents.id
-  const client: Client = { win, initial, sessionId: initial?.session?.sessionId, root: parent?.root, identity: parent?.identity }
+  const client: Client = { win, initial, leases: new Map(), sessionId: initial?.session?.sessionId, root: parent?.root, identity: parent?.identity }
   clients.set(id, client)
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', event => event.preventDefault())
@@ -209,6 +261,7 @@ else {
       if (allow === true) client.win.destroy()
       else quitting = false
     })
+    startSchedule()
     installMenu(() => newWindow())
     newWindow()
   })

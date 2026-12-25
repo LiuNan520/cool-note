@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap, drawSelection, highlightActiveLine, lineNumbers, highlightActiveLineGutter } from '@codemirror/view'
-import { history, historyKeymap, defaultKeymap, indentWithTab } from '@codemirror/commands'
+import { history, invertedEffects, historyKeymap, defaultKeymap, indentWithTab } from '@codemirror/commands'
 import { searchKeymap, search, highlightSelectionMatches } from '@codemirror/search'
-import { applyTextEdits, lineEnding } from './line-endings'
+import { applyTextEdits, lineEnding, tableBreaks, inverseBreaks } from './line-endings'
 
 export type TextSelection = { from: number; to: number; line: number; column: number; text: string }
 export type EditorOptions = {
@@ -48,6 +48,7 @@ export function PlainEditor(props: EditorOptions) {
         doc: raw.replace(/\r\n?/g, '\n'),
         extensions: [
           compartment.current.of(config(options.current)), history(), drawSelection(),
+          invertedEffects.of(tr=>inverseBreaks(raw,tr)),
           highlightActiveLine(), highlightSelectionMatches(), search({ top: true }),
           keymap.of([...searchKeymap, ...historyKeymap, ...defaultKeymap, indentWithTab]),
           EditorState.phrases.of(labels),
@@ -58,7 +59,8 @@ export function PlainEditor(props: EditorOptions) {
           }),
           EditorView.updateListener.of(update => {
             if (update.docChanged) {
-              raw = applyTextEdits(raw, update.startState.doc, update.changes, eol)
+              const effect=update.transactions[0]?.effects.find(e=>e.is(tableBreaks))
+              raw = applyTextEdits(raw, update.startState.doc, update.changes, eol, effect?.value)
               options.current.onChange(raw)
             }
             if (update.docChanged || update.selectionSet) options.current.onSelect(selection(update.state))

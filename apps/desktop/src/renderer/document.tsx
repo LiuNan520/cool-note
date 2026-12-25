@@ -1,4 +1,8 @@
-import { useState, lazy, Suspense } from 'react'
+import { flushSync } from 'react-dom'
+import { isolateHistory } from '@codemirror/commands'
+import { tableBreaks } from '../../../../packages/editors/src/line-endings'
+import { TableDialog, type TableRequest } from './table'
+import { useState, useRef, lazy, Suspense } from 'react'
 import { ListOrdered, Search, WrapText, Save, Ellipsis, Link2, History, Network, BookOpen, Download, Undo2 } from 'lucide-react'
 import { openSearchPanel } from '@codemirror/search'
 import type { EditorView } from '@codemirror/view'
@@ -21,9 +25,13 @@ export function DocumentView({ writer, save, resolve, show, reopen }: {
   const { numbers,wrap,size:font,patch } = usePrefs()
   const [mode,switchMode]=useState(usePrefs.getState().markdown)
   const [showOutline,toggleOutline]=useState(true)
+  const [imageError,setImageError]=useState('')
   const [menu,openMenu]=useState<Point>()
   const [position, setPosition] = useState<TextSelection>()
+  const [table,editTable]=useState<TableRequest>()
+  const codeView=useRef<EditorView|null>(null)
   function connect(view:EditorView|null) {
+    codeView.current=view
     if (!view) {writer.view=undefined;return}
     writer.view={
       focus:()=>view.focus(), find:()=>openSearchPanel(view),
@@ -52,18 +60,45 @@ export function DocumentView({ writer, save, resolve, show, reopen }: {
     writer.syncView?.()
     switchMode(next)
   }
+  function startTable(paste?:TableRequest['paste'],index?:number){
+    if(doc.kind!=='md'||doc.readOnly||writer.composing||writer.protectedReason)return
+    writer.syncView?.()
+    const content=normalize(writer.content)
+    const selection=codeView.current?.state.selection.main
+    editTable({content,from:selection?.from??content.length,to:selection?.to??content.length,append:!selection,table:index,paste})
+  }
+  function applyTable(from:number,to:number,insert:string) {
+    if(writer.composing||writer.protectedReason||doc.readOnly||!table||normalize(writer.content)!==table.content)return false
+    if(rich)flushSync(()=>setMode('split'))
+    const view=codeView.current
+    if(!view||view.state.doc.toString()!==table.content)return false
+    view.dispatch({changes:{from,to,insert},annotations:isolateHistory.of('full'),effects:tableBreaks.of([]),userEvent:'input.paste',
+      selection:{anchor:from+normalize(insert).length},scrollIntoView:true})
+    editTable(undefined)
+    requestAnimationFrame(()=>view.focus())
+    return true
+  }
   function onPaste(e:React.ClipboardEvent) {
-    if(doc.kind!=='md' || rich || doc.readOnly) return
+    if(doc.kind!=='md' || doc.readOnly || writer.composing) return
+    if((e.target instanceof HTMLElement&&e.target.closest('input,textarea'))||writer.protectedReason)return
+    const html=e.clipboardData.getData('text/html'),text=e.clipboardData.getData('text/plain')
+    if(/<table[\s>]/i.test(html)||(!html&&text.includes('\t')&&text.trim().includes('\n'))){
+      e.preventDefault();e.stopPropagation()
+      startTable({text,html})
+      return
+    }
+    if(rich)return
     const file=e.clipboardData.files[0]
     if(!file) return
     const selection=writer.view?.getText()
     if(!selection) return
     e.preventDefault()
+    setImageError('')
     void attachment(writer,file).then(text=>{
       if(writer.view?.getText()?.content===selection.content)
         writer.view.replace(selection.content.slice(0,selection.from)+text+selection.content.slice(selection.to))
-      else writer.draftError='内容已更改，图片未插入。'
-    }).catch(()=>{writer.draftError='附件写入失败，请检查权限。'})
+      else setImageError('内容已更改，图片未插入。')
+    }).catch(()=>{setImageError('附件写入失败，请检查格式、大小和写入权限。')})
   }
   return <div className="document">
     <div className="toolbar">
@@ -73,6 +108,7 @@ export function DocumentView({ writer, save, resolve, show, reopen }: {
       {doc.kind!=='docx' && !rich && <>
       <button aria-pressed={wrap} onClick={() => patch({wrap:!wrap})}><WrapText/>自动换行</button>
       <button aria-pressed={numbers} onClick={() => patch({numbers:!numbers})}><ListOrdered/>行号</button></>}
+      {doc.kind==='md'&&!doc.readOnly&&<button data-testid="edit-table" disabled={!!writer.protectedReason} onClick={()=>startTable()}>表格</button>}
       {doc.kind==='md' && <button aria-pressed={showOutline} onClick={()=>toggleOutline(!showOutline)}>大纲</button>}
       <span className="grow truncate muted" title={entry.path}>{entry.path}</span>
       <button onClick={() => writer.view?.find()}><Search/>查找</button>
@@ -97,7 +133,15 @@ export function DocumentView({ writer, save, resolve, show, reopen }: {
       {code(writer.problem)!=='CONFLICT' && <button onClick={save}>重试</button>}
     </div>}
     {writer.dirty && writer.draftError && <div className="notice error" role="alert">{writer.draftError}</div>}
-    <section className="editing-area" onPasteCapture={onPaste}>
+    {imageError && <div role="alert" className="notice error">{imageError}<button onClick={()=>setImageError('')}>关闭提示</button></div>}
+    {table && <TableDialog request={table} close={()=>editTable(undefined)} apply={applyTable}/>}
+    <section className="editing-area" onPasteCapture={onPaste} onContextMenuCapture={e=>{
+      if(doc.kind!=='md'||doc.readOnly||!(e.target instanceof Element))return
+      const target=e.target.closest('table')
+      if(!target)return
+      e.preventDefault();e.stopPropagation()
+      startTable(undefined,[...e.currentTarget.querySelectorAll('table')].indexOf(target))
+    }}>
     {doc.kind==='docx' ? <Suspense fallback={<div className="empty muted">正在加载 Word 编辑器…</div>}><Word writer={writer}/></Suspense> :
       rich && (mode==='ir' || mode==='wysiwyg') ?
       <RichMarkdown key={mode} mode={mode} writer={writer} source={()=>setMode('source')} link={()=>show('link',entry)}/> :

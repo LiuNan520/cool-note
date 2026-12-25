@@ -12,6 +12,8 @@ import { setupTree } from './tree'
 
 type Row = Omit<Entry, 'path'> & { diskId: string; digest: string | null; modifiedAt: number }
 type Lease = { sessionId: string; epoch: number; token: string; digest: string; diskId: string; editSeq: number; kind: Entry['kind']; draftSource?: string; encoding: string }
+export type ResumeLease = { docId: string; lease: Lease; pendingOp?: string }
+export type ResumeSession = { sessionId: string; vaultId: string; leases: ResumeLease[] }
 type Save = RequestOf<'document.save'>
 type Create = RequestOf<'tree.create'> | RequestOf<'document.saveCopy'>
 type Intent = {
@@ -41,8 +43,8 @@ export class Vault {
   private readonly caseInsensitive: boolean
   private readonly leases = new Map<string, Lease>()
 
-  constructor(readonly root: string, dataDir: string, mode: 'create' | 'open', name?: string, private readonly fault?: Fault) {
-    const { manifest, dbPath, fresh, meta } = prepareRoot(root, mode, name)
+  constructor(readonly root: string, dataDir: string, mode: 'create' | 'open', name?: string, private readonly fault?: Fault, expectedId?: string) {
+    const { manifest, dbPath, fresh, meta } = prepareRoot(root, mode, name, expectedId)
     this.meta = meta
     this.rootIdentity = identity(root)
     this.metaIdentity = identity(meta)
@@ -67,6 +69,35 @@ export class Vault {
   close() { this.drafts.close(); this.db.close() }
   release(sessionId: string) {
     for (const [id, lease] of this.leases) if (lease.sessionId === sessionId) this.leases.delete(id)
+  }
+  // Only the trusted main process keeps these in-memory capability snapshots.
+  leaseHint(docId: string, owner: string): ResumeLease | undefined {
+    const lease = this.leases.get(docId)
+    if (lease?.sessionId === owner) return { docId, lease: { ...lease } }
+  }
+  resume({ sessionId, vaultId, leases }: ResumeSession) {
+    this.checkRoot()
+    if (this.vaultId !== vaultId) fail('OFFLINE')
+    for (const { docId, lease } of leases) {
+      if (lease.sessionId !== sessionId || this.leases.has(docId)) fail('LEASE_EXPIRED')
+    }
+    for (const { docId, lease, pendingOp } of leases) {
+      const current = { ...lease }
+      if (pendingOp) {
+        const state = this.status(pendingOp)
+        const receipt = state.receipt as SaveReceipt | undefined
+        if (receipt?.docId === docId && receipt.opId === pendingOp && receipt.committedEditSeq > lease.editSeq) {
+          const row = this.db.prepare("SELECT * FROM entries WHERE id=? AND state='live'").get(docId) as Row | undefined
+          if (row?.digest && row.rev === receipt.rev) {
+            Object.assign(current, { token: receipt.diskToken, editSeq: receipt.committedEditSeq,
+              diskId: row.diskId, digest: row.digest })
+          }
+        }
+      }
+      // Retain the original fingerprint if the disk diverged. It permits an
+      // explicit saveCopy and causes a normal save to fail its baseline check.
+      this.leases.set(docId, current)
+    }
   }
   releaseDocument(req: RequestOf<'document.release'>) {
     const signature = hash(JSON.stringify(['document.release', req.docId, req.sessionId, req.leaseEpoch]))

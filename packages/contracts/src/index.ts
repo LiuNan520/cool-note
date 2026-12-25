@@ -39,6 +39,13 @@ export const schemas = {
   'library.smart': write.extend({ name, query: z.string().max(1024).nullable() }),
   'library.check': session,
   'library.import': write.extend({ parentId: id, maps: z.array(z.object({ name, graph: graphSchema })).min(1).max(100) }),
+  'transfer.plan': session,
+  'transfer.schedule': write.extend({action:z.enum(['select','disable','run']), includeTrash:z.boolean().optional()}),
+  'transfer.points': session,
+  'transfer.snapshot': write.extend({includeTrash:z.boolean()}),
+  'transfer.recoverPoint': write.extend({pointId:id}),
+  'transfer.mergePoint': write.extend({pointId:id}),
+  'transfer.encode': session.extend({maps:z.array(z.object({name,graph:graphSchema})).min(1).max(100), format:z.enum(['json','md','txt','xmind'])}),
   'transfer.backup': write.extend({ includeTrash: z.boolean() }),
   'transfer.restore': base.extend({ opId: id }),
   'transfer.import': session,
@@ -122,7 +129,20 @@ export interface SearchHit {
   end?: number
   nodeId?: string
 }
+export interface AutoBackupStatus {
+  enabled:boolean;includeTrash:boolean;location?:string;lastAt?:number;nextAt?:number;lastError?:ErrorCode;running:boolean
+}
+export interface RecoveryPoint {
+  id:string; vaultId:string; createdAt:number; bytes:number; count:number; complete:boolean
+}
 export interface Results {
+  'transfer.plan': AutoBackupStatus
+  'transfer.schedule': AutoBackupStatus
+  'transfer.points': {items:RecoveryPoint[]}
+  'transfer.snapshot': RecoveryPoint & {created:boolean}
+  'transfer.recoverPoint': {count:number}
+  'transfer.mergePoint': {count:number;bytes:number}
+  'transfer.encode': { data:string }
   'library.catalog': { items: CatalogItem[]; smart: { name:string; query:string }[] }
   'library.text': { entry:Entry; content:string }
   'library.map': { entry: Entry; graph: Graph; versions:{id:string;rev:number;createdAt:number}[] }
@@ -135,7 +155,7 @@ export interface Results {
   'library.import': { entries: Entry[] }
   'transfer.backup': { count: number; bytes:number }
   'transfer.restore': { count: number }
-  'transfer.import': { name: string; data:string }
+  'transfer.import': { name: string; maps:{name:string;graph:Graph}[]; warnings:string[] }
   'transfer.export': { done:boolean }
   'transfer.print': { done:boolean }
   'system.initial': { session?: VaultSession; id?: string; entry?: Entry }

@@ -197,3 +197,21 @@ kbd {font-family:inherit;margin-left:auto}
 .word-native-tools {min-height:36px;flex:none;z-index:2}
 .word-host {flex:1;overflow:auto;min-height:0;background:var(--hover);user-select:text;color:#1f2328}
 .word-host button,.word-native-tools button {font:inherit}
+.dialog.licenses {width:min(740px,95vw)}
+.dialog.licenses .fields {gap:12px;grid-template-columns:minmax(0,1fr)}
+.dialog.licenses .license-list,.dialog.licenses pre {max-height:60vh;overflow:auto;user-select:text}
+.license-list section {border-top:1px solid var(--line);padding:13px 0}
+.license-list p {font-size:12px}
+.license-list button {padding:3px 5px;color:var(--focus)}
+.dialog.table-editor {width:min(860px,95vw)}
+.dialog.table-editor .fields {grid-template-columns:minmax(0,1fr);gap:12px}
+.table-actions,.table-options {flex-wrap:wrap;gap:4px}
+.table-scroll {overflow:auto;max-height:36vh}
+.table-scroll table {width:100%;border-collapse:collapse}
+.table-scroll td {padding:5px;border:1px solid var(--line);text-align:center}
+.table-scroll tr:first-child {background:var(--hover);font-weight:600}
+.table-scroll td.active {background:color-mix(in srgb,var(--focus) 9%,transparent);outline:2px solid var(--focus);outline-offset:-2px}
+.table-scroll textarea {display:inline-block;background:none;border:0;vertical-align:middle;min-width:52px;font:inherit;resize:none}
+.table-scroll textarea:focus {outline:0}
+.dialog .fields .table-options input[type=number] {width:83px}
+.table-options span {padding-inline:4px}

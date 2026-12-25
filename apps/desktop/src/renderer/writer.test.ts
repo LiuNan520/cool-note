@@ -69,3 +69,30 @@ describe('文档保存', () => {
     tab.dispose()
   })
 })
+
+describe('Word 异步序列化',()=>{
+  it('导出期间再输入，仅写最终导出结果',async()=>{
+    const save=vi.fn(ok)
+    const tab=writer(save)
+    let done!:(text:string)=>void
+    tab.changedBinary(()=>new Promise(resolve=>{done=resolve}))
+    const closing=tab.flush()
+    expect(tab.dirty).toBe(true)
+    tab.changedBinary(async()=> 'new')
+    done('old')
+    expect(await closing).toBe(true)
+    expect(save.mock.calls.map(([r])=>r.content)).toEqual(['new'])
+    tab.dispose()
+  })
+  it('导出失败时取消关闭且允许重试',async()=>{
+    const save=vi.fn(ok)
+    const tab=writer(save)
+    tab.changedBinary(vi.fn(async()=> 'retry').mockRejectedValueOnce(new Error()))
+    expect(await tab.flush()).toBe(false)
+    expect(tab.dirty).toBe(true)
+    expect(save).not.toHaveBeenCalled()
+    expect(await tab.flush()).toBe(true)
+    expect(save.mock.calls[0][0].content).toBe('retry')
+    tab.dispose()
+  })
+})

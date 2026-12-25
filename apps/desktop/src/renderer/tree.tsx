@@ -132,10 +132,15 @@ export function Tree({ session, active, openEntry, folder, setFolder, fail, revi
   function peek(entry:Entry) {
     const ticket = ++previewTicket.current
     const display = (text:string) => { if (ticket === previewTicket.current) setPreview({ entry,text }) }
-    if (entry.kind === 'map' || entry.kind === 'docx') { display('请打开文件查看完整内容。'); return }
     display('正在读取…')
-    void call(window.coolNote.document.open,{sessionId,docId:entry.id,writable:false})
-      .then(doc => display(doc.content)).catch(e => display(reason(e)))
+    if (entry.kind==='map') {
+      void call(window.coolNote.library.map,{sessionId,id:entry.id})
+        .then(({graph})=>display(graph.nodes.map(n=>'• '+n.name).join('\n') || '空白脑图'))
+        .catch(e=>display(reason(e)))
+    } else {
+      void call(window.coolNote.library.text,{sessionId,id:entry.id})
+        .then(doc => display(doc.content || '空白文档')).catch(e => display(reason(e)))
+    }
   }
   function key(e:React.KeyboardEvent, entry:Entry) {
     if (e.nativeEvent.isComposing || e.keyCode === 229 || busy) return
@@ -156,6 +161,7 @@ export function Tree({ session, active, openEntry, folder, setFolder, fail, revi
   }
   function navigate(entry:Entry, delta:number) {
     const buttons=[...document.querySelectorAll<HTMLButtonElement>('[data-entry-id]')]
+      .filter(b=>!preview || !b.hasAttribute('aria-expanded'))
     const current=buttons.findIndex(b=>b.dataset.entryId===entry.id)
     const target=buttons[current+delta]
     if (!target) return
@@ -242,6 +248,7 @@ export function Tree({ session, active, openEntry, folder, setFolder, fail, revi
             if (await beforeChange(item)) await call(window.coolNote.system.newWindow,{sessionId,id:item.id})
           })}><AppWindow/>在独立窗口打开</button>}
           {isDocument && <button onClick={()=>split(item)}><Columns2/>在右侧打开</button>}
+          {item.kind!=='folder' && <button onClick={()=>peek(item)}><Clipboard/>快速预览<kbd>空格</kbd></button>}
           {isDocument && <button onClick={()=>show('favorites',item)}><Star/>收藏夹</button>}
           {isDocument && <button onClick={()=>show('tags',item)}><Tags/>编辑标签</button>}
           <hr/>
