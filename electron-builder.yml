@@ -1,0 +1,21 @@
+appId: com.coolnote.desktop
+productName: Cool Note
+directories:
+  output: release
+files:
+  - dist/**/*
+  - package.json
+asar: true
+npmRebuild: false
+mac:
+  category: public.app-category.productivity
+  icon: assets/cool-note.png
+  target:
+    - target: pkg
+      arch: [arm64]
+  artifactName: Cool Note.${ext}
+pkg:
+  installLocation: /Applications
+  allowAnywhere: false
+  allowCurrentUserHome: false
+  allowRootDirectory: true

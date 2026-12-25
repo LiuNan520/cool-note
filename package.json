@@ -1,0 +1,26 @@
+{
+  "name": "cool-note",
+  "productName": "Cool Note",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=24.14.0" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "pnpm build && electron .",
+    "build": "node scripts/build.mjs",
+    "test:e2e": "pnpm build && playwright test",
+    "dist:mac:arm64": "node scripts/dist-mac.mjs",
+    "verify": "pnpm typecheck && pnpm test && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@codemirror/commands":"^6.8.1","@codemirror/state":"^6.5.2","@codemirror/view":"^6.38.1","@codemirror/search":"^6.5.11","@codemirror/lang-markdown":"^6.3.3",
+    "@playwright/test":"^1.58.0","@types/node":"^24.10.0","@types/react":"^19.2.0","@types/react-dom":"^19.2.0","@xyflow/react":"^12.10.0",
+    "electron":"42.11.18","electron-builder":"26.18.0","esbuild":"^0.27.3","fflate":"^0.8.2","iconv-lite":"^0.7.0","lucide-react":"0.468.0",
+    "pinyin-pro":"^3.27.0","react":"^19.2.0","react-dom":"^19.2.0","typescript":"~5.9.3","vite":"^7.3.0","vitest":"^4.0.0","zod":"^3.25.76","zustand":"^5.0.9",
+    "vditor":"^3.11.1","superdoc":"2.43.0","dompurify":"^3.3.1","marked":"^17.0.0","@xmldom/xmldom":"^0.9.9"
+  }
+}

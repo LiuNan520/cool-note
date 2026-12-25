@@ -1,0 +1,114 @@
+import type { Entry, OpenedDocument, RequestOf, SaveReceipt } from '@cool-note/contracts'
+import { call, code, id, reason } from './bridge'
+
+type Pending = Omit<RequestOf<'document.save'>, 'protocol' | 'requestId'>
+
+/** One writer and one sequential queue per open document, shared by all views.
+ * Receipts advance the disk baseline, never replace the user's in-memory text. */
+export class Writer {
+  content: string
+  editSeq: number
+  committed: number
+  composing = false
+  problem: unknown
+  draftError = ''
+  drafted = -1
+  private retry?: Pending
+  private saving?: Promise<boolean>
+  private timeout?: ReturnType<typeof setTimeout>
+  private draftTimer?: ReturnType<typeof setInterval>
+  private drafting = false
+  private disposed = false
+
+  constructor(readonly sessionId: string, public entry: Entry, public doc: OpenedDocument,
+    private notify: () => void) {
+    this.content = doc.content
+    this.committed = this.editSeq = doc.draft?.editSeq ?? 0
+  }
+  get dirty() { return this.editSeq !== this.committed }
+  get status() {
+    if (this.problem) return '保存失败 · ' + reason(this.problem)
+    if (this.doc.readOnly) return '只读'
+    if (!this.dirty) return '已保存'
+    if (this.saving && this.retry?.editSeq === this.editSeq) return '保存中'
+    return '有未保存的修改'
+  }
+  change = (content: string) => {
+    if (this.doc.readOnly || this.disposed || content === this.content) return
+    this.content = content
+    this.editSeq++
+    if (!this.draftTimer) this.draftTimer = setInterval(() => void this.draft(), 5000)
+    clearTimeout(this.timeout)
+    this.timeout = setTimeout(() => { if (!this.problem && !this.composing) void this.flush() }, 700)
+    this.notify()
+  }
+  compose = (active: boolean) => {
+    this.composing = active
+    if (!active && this.dirty) {
+      clearTimeout(this.timeout)
+      this.timeout = setTimeout(() => { if (!this.problem) void this.flush() }, 700)
+    }
+  }
+  private payload() {
+    return { sessionId: this.sessionId, docId: this.doc.docId, opId: id(), leaseEpoch: this.doc.leaseEpoch,
+      baseRev: this.doc.rev, editSeq: this.editSeq, content: this.content }
+  }
+  async draft() {
+    if (this.disposed || !this.dirty || this.drafted === this.editSeq || this.drafting || this.composing) return
+    this.drafting = true
+    try {
+      const saved = await call(window.coolNote.draft.put, this.payload())
+      this.drafted = saved.editSeq
+      this.draftError = ''
+    } catch (error) { this.draftError = '恢复草稿写入失败 · ' + reason(error) }
+    finally { this.drafting = false; this.notify() }
+  }
+  async flush(): Promise<boolean> {
+    if (this.composing) return false
+    clearTimeout(this.timeout)
+    while (this.dirty && !this.disposed) {
+      if (this.composing || code(this.problem) === 'CONFLICT') return false
+      if (!this.saving) {
+        this.saving = this.write().finally(() => { this.saving = undefined; this.notify() })
+        this.notify()
+      }
+      if (!await this.saving) return false
+    }
+    return !this.dirty
+  }
+  private async write() {
+    this.problem = undefined
+    const wasRetry = !!this.retry
+    const request = this.retry ??= { ...this.payload(), diskToken: this.doc.diskToken }
+    try {
+      let receipt: SaveReceipt | undefined
+      if (wasRetry) {
+        const state = await call(window.coolNote.operation.status, { sessionId: this.sessionId, opId: request.opId })
+        if (state.state === 'conflict') throw { code: 'CONFLICT' }
+        if (state.state === 'pending') throw { code: 'BUSY' }
+        if (state.state === 'committed') receipt = state.receipt as SaveReceipt
+      }
+      receipt ??= await call(window.coolNote.document.save, request)
+      if (receipt.opId !== request.opId || receipt.docId !== request.docId ||
+          receipt.committedEditSeq !== request.editSeq || receipt.rev <= request.baseRev || !receipt.diskToken) {
+        throw { code: 'OP_MISMATCH' }
+      }
+      this.doc.rev = receipt.rev
+      this.doc.diskToken = receipt.diskToken
+      this.doc.content = request.content
+      this.committed = request.editSeq
+      this.retry = undefined
+      if (!this.dirty) {
+        clearInterval(this.draftTimer)
+        this.draftTimer = undefined
+        this.draftError = ''
+      }
+      return true
+    } catch (error) {
+      this.problem = error ?? { code: 'IO_ERROR' }
+      void this.draft()
+      return false
+    }
+  }
+  dispose() { this.disposed = true; clearInterval(this.draftTimer); clearTimeout(this.timeout) }
+}

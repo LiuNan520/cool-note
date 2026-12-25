@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node","vite/client"],
+    "paths": {
+      "@cool-note/contracts": ["./packages/contracts/src/index.ts"],
+      "@cool-note/features": ["./packages/features/src/index.tsx"]
+    }
+  },
+  "include": ["apps", "packages", "tests", "*.config.ts"]
+}
