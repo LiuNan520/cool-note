@@ -61,9 +61,12 @@ function Workspace({ session, leave }: { session: VaultSession; leave: () => voi
       if (!tab) {
         const doc = await call(window.coolNote.document.open, { sessionId, docId: entry.id, writable:true })
         if (!mounted.current) return
-        tab = new Writer(sessionId, entry, doc, notify)
+        // A deferred draft must survive another open and unrelated edits. Do not
+        // allow this view to write until the draft has been rescued as a copy.
+        const recovery = doc.draft && doc.draft.content !== doc.content
+        tab = new Writer(sessionId, entry, recovery ? { ...doc, readOnly: true } : doc, notify)
         tabs.set(entry.id,tab)
-        if (doc.draft && doc.draft.content !== doc.content) setCopy({ writer: tab, draft: true })
+        if (recovery) setCopy({ writer: tab, draft: true })
       }
       activate(entry.id)
       setFolder(entry.parentId ?? rootId)
@@ -121,17 +124,18 @@ function Workspace({ session, leave }: { session: VaultSession; leave: () => voi
         </div>)}
       </main>
     </div>
-    {copy && <CopyDialog writer={copy.writer} draft={copy.draft} close={() => setCopy(undefined)} copied={entry => {
+    {copy && <CopyDialog writer={copy.writer} draft={copy.draft} close={() => {
+      if (copy.draft) remove(copy.writer)
       setCopy(undefined)
-      if (!copy.draft) remove(copy.writer)
+    }} copied={entry => {
+      setCopy(undefined)
+      remove(copy.writer)
       refresh()
-      if (!copy.draft) {
-        activate('')
-        void call(window.coolNote.document.open, { sessionId, docId:entry.id, writable:true }).then(doc => {
-          tabs.set(entry.id,new Writer(sessionId, entry, doc, notify))
-          activate(entry.id); fail('')
-        }).catch(e => fail(reason(e)))
-      } else void openEntry(entry)
+      activate('')
+      void call(window.coolNote.document.open, { sessionId, docId:entry.id, writable:true }).then(doc => {
+        tabs.set(entry.id,new Writer(sessionId, entry, doc, notify))
+        activate(entry.id); fail('')
+      }).catch(e => fail(reason(e)))
     }}/>}
   </>
 }

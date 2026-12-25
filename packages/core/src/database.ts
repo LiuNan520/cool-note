@@ -50,12 +50,19 @@ export function openDrafts(base: string, instance: string) {
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   validateDirectory(dir)
   const db = connect(join(dir, 'drafts.sqlite'))
-  db.exec(`
+  // Keep a separate recoverable snapshot per editing lease.
+  const legacy = db.prepare("PRAGMA table_info(drafts)").all().filter(c => c.pk).length === 1
+  transaction(db, () => {
+    if (legacy) db.exec('ALTER TABLE drafts RENAME TO drafts_v1')
+    db.exec(`
     CREATE TABLE IF NOT EXISTS drafts(
-      docId TEXT PRIMARY KEY, opId TEXT NOT NULL, baseRev INTEGER NOT NULL, leaseEpoch INTEGER NOT NULL,
-      editSeq INTEGER NOT NULL, savedAt INTEGER NOT NULL, content TEXT NOT NULL
+      docId TEXT NOT NULL, opId TEXT NOT NULL, baseRev INTEGER NOT NULL, leaseEpoch INTEGER NOT NULL,
+      editSeq INTEGER NOT NULL, savedAt INTEGER NOT NULL, content TEXT NOT NULL,
+      PRIMARY KEY(docId, leaseEpoch)
     )
-  `)
+    `)
+    if (legacy) db.exec('INSERT INTO drafts SELECT * FROM drafts_v1; DROP TABLE drafts_v1')
+  })
   return db
 }
 

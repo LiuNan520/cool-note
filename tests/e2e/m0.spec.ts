@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { desktop } from './desktop'
 
-test('M0 | 真实 TXT 建库、保存、重启并保留外部改动', async ({}, info) => {
+for (const replace of [false,true]) test('M0 | 真实 TXT 建库、保存、重启并保留外部' + (replace?'替换':'原位改写'), async ({}, info) => {
   const ui = await desktop(info)
   const path = join(ui.vault, 'Java', '运行记录.txt')
   try {
@@ -30,7 +30,10 @@ test('M0 | 真实 TXT 建库、保存、重启并保留外部改动', async ({},
     await body().click()
     await ui.page.keyboard.press('ControlOrMeta+a')
     await ui.page.keyboard.insertText('内存乙')
-    await writeFile(path,'外部丙')
+    if (replace) {
+      await writeFile(path+'.tmp','外部丙')
+      await rename(path+'.tmp',path)
+    } else await writeFile(path,'外部丙')
     await expect(ui.page.getByTestId('save-copy').first()).toBeVisible()
     await expect(body()).toContainText('内存乙')
     await ui.shot('conflict')

@@ -130,3 +130,30 @@ test.each([['ENOSPC', 'NO_SPACE'], ['EACCES', 'PERMISSION_DENIED']])('写入 %s 
   reopen()
   expect(lib.open({ ...header(), docId, writable: true }).draft?.content).toBe('待恢复')
 })
+
+test('外部原子替换后保留双方，旧身份草稿只用于冲突恢复', () => {
+  const { save, docId, path, parentId } = init()
+  writeFileSync(path + '.tmp', '外部丙')
+  renameSync(path + '.tmp', path)
+  lib.scan()
+  expect(() => lib.save(save)).toThrow('CONFLICT')
+  lib.draft({ ...save, ...header() })
+  const replacement = lib.list(parentId).items[0]
+  expect(replacement.id).not.toBe(docId)
+  expect(lib.open({ ...header(), docId: replacement.id, writable: true }).draft?.baseRev).toBe(0)
+  lib.create({ ...header(), docId, parentId, name: '本地.txt', content: save.content })
+  expect(readFileSync(path, 'utf8')).toBe('外部丙')
+  expect(readFileSync(join(root, 'Java', '本地.txt'), 'utf8')).toBe('线程池参数')
+})
+
+test('稍后处理的旧草稿不会被新编辑会话的保存清除', () => {
+  const { save, docId, path } = init()
+  lib.draft(save)
+  reopen()
+  const { draft, rev, diskToken, leaseEpoch } = lib.open({ ...header(), docId, writable: true })
+  expect(draft?.content).toBe(save.content)
+  lib.save({ ...header(), docId, baseRev: rev, diskToken, leaseEpoch, editSeq: 42, content: '另一次编辑' })
+  expect(readFileSync(path, 'utf8')).toBe('另一次编辑')
+  reopen()
+  expect(lib.open({ ...header(), docId, writable: true }).draft?.content).toBe(save.content)
+})

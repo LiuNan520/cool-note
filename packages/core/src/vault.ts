@@ -7,7 +7,7 @@ import { fail, hash, identity, isInternal, key, prepareRoot, readBytes, safeName
 import { decode, encode } from './text'
 
 type Row = Omit<Entry, 'path'> & { diskId: string; digest: string | null; modifiedAt: number }
-type Lease = { sessionId: string; epoch: number; token: string; digest: string; diskId: string; editSeq: number }
+type Lease = { sessionId: string; epoch: number; token: string; digest: string; diskId: string; editSeq: number; kind: Entry['kind']; draftSource?: string }
 type Save = RequestOf<'document.save'>
 type Create = RequestOf<'tree.create'> | RequestOf<'document.saveCopy'>
 type Intent = {
@@ -182,9 +182,23 @@ export class Vault {
     const held = this.leases.get(row.id)
     let readOnly = !req.writable || !(mode & 0o222) || Boolean(held && held.sessionId !== req.sessionId)
     try { accessSync(path, constants.W_OK) } catch { readOnly = true }
-    const lease = { sessionId: req.sessionId, epoch: randomInt(1, 2 ** 46), token: randomUUID(), digest, diskId, editSeq: -1 }
+    const lease: Lease = { sessionId: req.sessionId, epoch: randomInt(1, 2 ** 46), token: randomUUID(), digest, diskId, editSeq: -1, kind: row.kind }
+    const latest = this.drafts.prepare('SELECT baseRev,editSeq,savedAt,content FROM drafts WHERE docId=? ORDER BY savedAt DESC,rowid DESC LIMIT 1')
+    let draft = latest.get(row.id) as Draft | undefined
+    // A replacing editor may have created a new file identity. Offer a detached
+    // draft as a conflict, never transfer identity or write access to the new file.
+    if (!draft) {
+      const candidates = this.db.prepare("SELECT id FROM entries WHERE parentId=? AND nameKey=? AND kind=? AND state='missing'")
+        .all(row.parentId, this.nameKey(row.name), row.kind)
+      for (const candidate of candidates) {
+        const orphan = latest.get(candidate.id) as Draft | undefined
+        if (orphan && (!draft || draft.savedAt < orphan.savedAt)) {
+          draft = { ...orphan, baseRev: 0 }
+          lease.draftSource = String(candidate.id)
+        }
+      }
+    }
     if (!readOnly) this.leases.set(row.id, lease)
-    const draft = this.drafts.prepare('SELECT baseRev,editSeq,savedAt,content FROM drafts WHERE docId=?').get(row.id) as Draft | undefined
     return { docId: row.id, kind: row.kind, rev: row.rev, diskToken: lease.token, leaseEpoch: lease.epoch,
       readOnly, ...text, draft: draft ?? null }
   }
@@ -225,9 +239,9 @@ export class Vault {
   }
   private putDraft(req: Save | RequestOf<'draft.put'>, savedAt: number) {
     const result = this.drafts.prepare(`INSERT INTO drafts VALUES(?,?,?,?,?,?,?)
-      ON CONFLICT(docId) DO UPDATE SET opId=excluded.opId,baseRev=excluded.baseRev,leaseEpoch=excluded.leaseEpoch,
+      ON CONFLICT(docId,leaseEpoch) DO UPDATE SET opId=excluded.opId,baseRev=excluded.baseRev,leaseEpoch=excluded.leaseEpoch,
       editSeq=excluded.editSeq,savedAt=excluded.savedAt,content=excluded.content
-      WHERE drafts.leaseEpoch<>excluded.leaseEpoch OR drafts.editSeq<=excluded.editSeq`)
+      WHERE drafts.editSeq<=excluded.editSeq`)
       .run(req.docId, req.opId, req.baseRev, req.leaseEpoch, req.editSeq, savedAt, req.content)
     if (!result.changes) fail('CONFLICT')
   }
@@ -235,6 +249,7 @@ export class Vault {
     const receipt = this.duplicate(req)
     if (receipt) return receipt
     const lease = this.requireLease(req)
+    if (!this.db.prepare("SELECT id FROM entries WHERE id=? AND state='live'").get(req.docId)) fail('CONFLICT')
     const row = this.row(req.docId)
     if (row.rev !== req.baseRev || req.diskToken !== lease.token || !row.parentId) fail('CONFLICT')
     const path = this.pathFor(row.id)
@@ -254,7 +269,9 @@ export class Vault {
   create(req: Create): DataOf<'tree.create'> | DataOf<'document.saveCopy'> {
     const receipt = this.duplicate(req)
     if (receipt) return receipt
-    const kind = 'kind' in req ? req.kind : this.row(req.docId).kind
+    const source = 'docId' in req ? this.leases.get(req.docId) : undefined
+    const owner = source?.sessionId === req.sessionId ? source : undefined
+    const kind = 'kind' in req ? req.kind : owner?.kind ?? this.row(req.docId).kind
     if (kind !== 'txt' && kind !== 'md' && kind !== 'folder') fail('INVALID_FORMAT')
     const parent = this.folderPath(req.parentId)
     let name = safeName(req.name.trim())
@@ -262,11 +279,15 @@ export class Vault {
     if (name.startsWith('.')) fail('UNSAFE_PATH')
     if (readdirSync(parent).some(n => this.nameKey(n) === this.nameKey(name))) fail('NAME_EXISTS')
     const bytes = encode('content' in req ? req.content : '')
-    return this.prepare(req, {
+    const result = this.prepare(req, {
       opId: req.opId, type: 'kind' in req ? 'create' : 'copy', kind, parentId: req.parentId,
       id: randomUUID(), name, stage: randomUUID(), expected: hash(bytes), diskToken: randomUUID(),
       baseRev: 0, leaseEpoch: 0, editSeq: 0,
     }, bytes, 0o600) as DataOf<'tree.create'> | DataOf<'document.saveCopy'>
+    if (owner && 'content' in req) {
+      this.drafts.prepare('DELETE FROM drafts WHERE docId=? AND content=?').run(owner.draftSource ?? req.docId, req.content)
+    }
+    return result
   }
   private keepVersion(digest: string, bytes: Buffer) {
     const path = join(this.meta, digest + '.history')
@@ -354,8 +375,12 @@ export class Vault {
     return result
   }
   private settle(intent: Intent) {
-    this.drafts.prepare('DELETE FROM drafts WHERE docId=? AND leaseEpoch=? AND editSeq<=?')
-      .run(intent.id, intent.leaseEpoch, intent.editSeq)
+    const draft = this.drafts.prepare('SELECT content,savedAt FROM drafts WHERE docId=? AND leaseEpoch=? AND editSeq=?')
+      .get(intent.id, intent.leaseEpoch, intent.editSeq)
+    if (draft) {
+      this.drafts.prepare('DELETE FROM drafts WHERE docId=? AND content=? AND savedAt<=? AND (leaseEpoch<>? OR editSeq<=?)')
+        .run(intent.id, draft.content, draft.savedAt, intent.leaseEpoch, intent.editSeq)
+    }
     this.db.prepare('UPDATE journal SET intent=NULL WHERE opId=?').run(intent.opId)
   }
   private recover() {
