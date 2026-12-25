@@ -113,7 +113,13 @@ test('跨目录移动后完整迁移保留脑图版本、引用、收藏、标�
       { protocol: 1, requestId: randomUUID(), sessionId, query, quick: false }) as DataOf<'library.search'>
     expect(search('线程池参数').items[0].entry.id).toBe(docId)
     expect(search('归档图谱').items[0].nodeId).toBe(node.id)
-    expect(extend(clone, 'library.check', {})).toMatchObject({ ok: true, maps: 1, files: 1, broken: [] })
+    const history = historyList(clone, docId)
+    const health = extend(clone, 'library.check', { protocol: 1, requestId: randomUUID(), sessionId, rebuild: true }) as DataOf<'library.check'>
+    expect(health).toMatchObject({ ok: true, maps: 1, files: 1, broken: [], unreadable: [] })
+    expect(health.indexed).toBeGreaterThanOrEqual(2)
+    expect(search('线程池参数').items[0].entry.id).toBe(docId)
+    expect(historyList(clone, docId)).toEqual(history)
+    expect(extend(clone, 'library.catalog', {})).toEqual(catalog)
   } finally { clone.close() }
 })
 

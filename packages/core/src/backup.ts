@@ -35,6 +35,10 @@ function checkSpace(parent: string, required: number) {
   if (fs.bavail * fs.bsize < BigInt(required)) fail('NO_SPACE')
 }
 
+function historyObjects(db: DatabaseSync) {
+  const assets = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='history_assets'").get()
+  return db.prepare('SELECT DISTINCT digest FROM history' + (assets ? ' UNION SELECT digest FROM history_assets' : ''))
+}
 function filterSnapshot(path: string, includeTrash: boolean) {
   const db = new DatabaseSync(path)
   try {
@@ -53,7 +57,7 @@ function filterSnapshot(path: string, includeTrash: boolean) {
       }
     })
     db.exec('VACUUM')
-    return new Set(db.prepare('SELECT DISTINCT digest FROM history').all().map(r => String(r.digest)))
+    return new Set(historyObjects(db).all().map(r => String(r.digest)))
   } finally { db.close() }
 }
 
@@ -134,7 +138,7 @@ function validateMembers(db: DatabaseSync, root: string, rootId: string, restore
       if (hash(String(value.body)) !== value.digest) fail('INVALID_FORMAT')
     }
   }
-  for (const value of db.prepare('SELECT DISTINCT digest FROM history').iterate()) {
+  for (const value of historyObjects(db).iterate()) {
     const name = String(value.digest)
     if (!digest.test(name) || readBytes(join(root, '.coolnote', name + '.history')).digest !== name) fail('INVALID_FORMAT')
   }

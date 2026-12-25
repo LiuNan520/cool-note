@@ -4,13 +4,14 @@ import { failure, schemas, success, type Method, type VaultEvent } from '@cool-n
 import { Vault, type ResumeSession } from '../../../../packages/core/src/vault'
 import { errorCode, fail, identity } from '../../../../packages/core/src/files'
 
+import { editHistory } from '../../../../packages/core/src/history'
 import { changeTree, historyList, historyRead, trashList } from '../../../../packages/core/src/tree'
 import { extend } from '../../../../packages/extras/src/extension'
 import { putAttachment, readAttachment } from '../../../../packages/core/src/attachments'
 import { checkPlan, type Plan } from './schedule'
 import { createPoint } from '../../../../packages/core/src/incremental'
 const port = process.parentPort
-type Library = { vault: Vault; watcher?: FSWatcher; timer?: NodeJS.Timeout }
+type Library = { vault: Vault; watcher?: FSWatcher; timer?: NodeJS.Timeout; offline?: boolean }
 const sessions = new Map<string, Library>()
 function release(sessionId: string) {
   const library = sessions.get(sessionId)
@@ -28,18 +29,28 @@ function broadcast(lib: Library, event: Omit<VaultEvent, 'sessionId' | 'seq'>) {
     if (l === lib) port.postMessage({ event: { ...event, sessionId, seq: lib.vault.seq } })
   }
 }
+function refresh(lib: Library, verify = false) {
+  try {
+    const changed = lib.vault.scan(verify)
+    if (lib.offline) broadcast(lib, { type: 'recovered' })
+    lib.offline = false
+    if (changed) broadcast(lib, { type: 'changed' })
+  } catch {
+    lib.offline = true
+    broadcast(lib, { type: 'offline' })
+  }
+}
 function observe(lib: Library) {
   try {
     lib.watcher = watch(lib.vault.root, { recursive: true }, (_type, path) => {
       if (path?.startsWith('.coolnote/')) return
       clearTimeout(lib.timer)
-      lib.timer = setTimeout(() => {
-        try {
-          if (lib.vault.scan()) broadcast(lib, { type: 'changed' })
-        } catch { broadcast(lib, { type: 'offline' }) }
-      }, 200)
+      lib.timer = setTimeout(() => refresh(lib), 200)
     })
-    lib.watcher.on('error', () => broadcast(lib, { type: 'offline' }))
+    lib.watcher.on('error', () => {
+      lib.offline = true
+      broadcast(lib, { type: 'offline' })
+    })
   } catch { /* Manual listing and save-time fingerprint checks remain available. */ }
 }
 type Call = {
@@ -94,6 +105,7 @@ function execute({ method, input, grant }: Call) {
         case 'tree.restore': return changeTree(vault, 'restore', schemas[method].parse(input))
         case 'tree.trash': return changeTree(vault, 'trash', schemas[method].parse(input))
         case 'tree.trashList': return trashList(vault)
+        case 'history.create': case 'history.mark': return editHistory(vault, schemas[method].parse(input))
         case 'history.list': return historyList(vault, schemas[method].parse(input).docId)
         case 'history.read': {
           const r = schemas[method].parse(input)
@@ -129,7 +141,15 @@ function execute({ method, input, grant }: Call) {
   }
 }
 port.on('message', ({ data }) => {
-  if (data.scheduledBackup) {
+  if (data.rescan) {
+    for (const library of new Set(sessions.values())) {
+      refresh(library, true)
+      if (!library.offline) {
+        library.watcher?.close()
+        observe(library)
+      }
+    }
+  } else if (data.scheduledBackup) {
     const plan = data.scheduledBackup as Plan
     void (async () => {
       try {

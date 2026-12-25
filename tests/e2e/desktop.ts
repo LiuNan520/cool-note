@@ -19,6 +19,10 @@ export async function desktop(info: TestInfo) {
       env, chromiumSandbox: process.platform !== 'linux', timeout: 20000
     })
     page = await app.firstWindow()
+    if(env.COOL_NOTE_OFFLINE==='1'){
+      await app.context().setOffline(true)
+      await expect.poll(()=>page.evaluate(()=>navigator.onLine)).toBe(false)
+    }
     // Only automate the native chooser. Vault authorisation, preload, service and writes are real.
     await app.evaluate(({ dialog }, target) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [target] })

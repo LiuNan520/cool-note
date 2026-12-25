@@ -10,6 +10,7 @@ import { below, Kind, Tool, Popup, type Point } from '../../../../packages/ui/sr
 import { Writer } from './writer'
 import { call, envelope, id, reason } from './bridge'
 import { Welcome } from './welcome'
+import { initialLayout,loadLayout,saveLayout } from './layout'
 import { Settings, usePrefs } from './settings'
 import { Tree, type NewMenu } from './tree'
 import { DocumentView, CopyDialog } from './document'
@@ -25,7 +26,19 @@ function Title({ toggle, children }: { toggle?: () => void; children?: React.Rea
 }
 function Workspace({ session, initial, leave }: { session: VaultSession; initial?:Entry; leave: () => void }) {
   const { sessionId, rootId } = session
-  const [collapsed, collapse] = useState(false)
+  const [layout,updateLayout]=useState(()=>initial?initialLayout:loadLayout(session.vaultId))
+  const {treeWidth,collapsed,vertical,ratio}=layout
+  const collapse=(value:boolean)=>updateLayout(old=>({...old,collapsed:value}))
+  const setVertical=(value:boolean)=>updateLayout(old=>({...old,vertical:value}))
+  const setTreeWidth=(value:number)=>updateLayout(old=>({...old,treeWidth:Math.round(value)}))
+  const latestLayout=useRef(layout)
+  useEffect(()=>{
+    if(initial)return
+    latestLayout.current=layout
+    const timer=setTimeout(()=>saveLayout(session.vaultId,layout),160)
+    return ()=>clearTimeout(timer)
+  },[layout])
+  useEffect(()=>()=>{if(!initial)saveLayout(session.vaultId,latestLayout.current)},[])
   const [folder, setFolder] = useState(rootId)
   const [menu, showMenu] = useState<NewMenu>()
   const [revision, refresh] = useReducer(n => n+1, 0)
@@ -35,10 +48,8 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
   const tabs = useRef(new Map<string,Writer>()).current
   const [activeId, activate] = useState('')
   const [second, setSecond] = useState('')
-  const [vertical, setVertical] = useState(false)
   const [focused, focus] = useState('')
   const [zen, setZen] = useState(false)
-  const [ratio, divide] = useState([56,50])
   const [tabMenu, setTabMenu] = useState<{tab:Writer; point:Point}>()
   const [settings, setSettings] = useState(false)
   const closed = useRef<Entry[]>([])
@@ -56,7 +67,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
   const mounted = useRef(true)
   const [width, setWidth] = useState(innerWidth)
   const [height, setHeight] = useState(innerHeight)
-  const hideTree = collapsed || zen || (!!split && !vertical && width-prefs.treeWidth<842)
+  const hideTree = collapsed || zen || (!!split && !vertical && width-treeWidth<842)
   const stacked = vertical ? (height>=690 || width<842) : (width<842 && height>=690)
   const canSplit = !!split && !zen && (stacked ? height>=690 : width>=842)
   const folded = !!split && !canSplit && !zen
@@ -125,6 +136,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
         // While a deferred draft exists, this view cannot write over it.
         const recovery = doc.draft && doc.draft.content !== doc.content
         tab = new Writer(sessionId, {...entry,rev:doc.rev}, recovery ? { ...doc, readOnly: true } : doc, notify,!doc.readOnly)
+        tab.pinned=layout.pins.includes(entry.id)
         tabs.set(entry.id,tab)
         if (recovery) setCopy({ writer: tab, draft: true })
       }
@@ -151,6 +163,7 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
       if (!mounted.current || tabs.get(tab.entry.id)!==tab) return
       const recovery=doc.draft && doc.draft.content!==doc.content
       const replacement=new Writer(sessionId,tab.entry,recovery?{...doc,readOnly:true}:doc,notify,!doc.readOnly)
+      replacement.pinned=tab.pinned
       tabs.set(tab.entry.id,replacement)
       if (recovery) setCopy({writer:replacement,draft:true})
       tab.dispose(); notify()
@@ -214,17 +227,26 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
     const keydown = (e:KeyboardEvent) => {
       if (e.isComposing || e.keyCode===229 || document.querySelector('dialog[open]')) return
       if (e.key==='Escape' && zen) setZen(false)
-      if ((e.metaKey||e.ctrlKey) && e.shiftKey && e.key.toLowerCase()==='t') {
-        e.preventDefault()
+      if (e.defaultPrevented || current?.composing || !(e.metaKey||e.ctrlKey) || !e.shiftKey || e.altKey ||
+          document.querySelector('.map-shell') || !(e.target instanceof Element) || e.target.closest('input,textarea,select'))return
+      const key=e.key.toUpperCase()
+      if(key===prefs.keys.reopen){
         const entry=closed.current.pop()
-        if (entry) void openEntry(entry)
-      }
+        if (entry)void openEntry(entry)
+      }else if(key===prefs.keys.sidebar&&!zen)collapse(!collapsed)
+      else if(key===prefs.keys.zen&&active)setZen(!zen)
+      else if(key===prefs.keys.reverse&&canSplit)setVertical(!stacked)
+      else return
+      e.preventDefault()
     }
     window.addEventListener('keydown',keydown)
     return () => { window.removeEventListener('keydown',keydown);release() }
   })
   const visibleTabs = [...tabs.values()].sort((a,b)=>Number(b.pinned)-Number(a.pinned))
   const ratioIndex=stacked?1:0
+  const panelSize=stacked?height-120:width-(hideTree?0:treeWidth)
+  const minimum=Math.min(50,(stacked?280:420)/Math.max(1,panelSize)*100)
+  const proportion=Math.min(100-minimum,Math.max(minimum,ratio[ratioIndex]))
   const tabNav = (tab:Writer) => <div className={'tab' + (current===tab ? ' current' : '')} key={tab.entry.id} draggable
     onDragStart={e=>e.dataTransfer.setData('application/x-cool-tab',tab.entry.id)}
     onDragOver={e=>{ if (e.dataTransfer.types.includes('application/x-cool-tab')) e.preventDefault() }}
@@ -251,8 +273,8 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
       {split && <Tool label="合并为标签" onClick={()=>setSecond('')}><X/></Tool>}
       {active && <Tool label={zen?'退出专注':'专注写作'} onClick={()=>setZen(!zen)}>{zen?<Minimize2/>:<Maximize2/>}</Tool>}
     </Title>
-    <div className="workspace">
-      <aside className="sidebar" hidden={hideTree} style={{flexBasis:Math.min(prefs.treeWidth,width-420)}}>
+    <div className={zen?"workspace writing-focus":"workspace"}>
+      <aside className="sidebar" hidden={hideTree} style={{flexBasis:Math.min(treeWidth,width-420)}}>
         <button className="vault" data-testid="switch-vault" title="切换笔记库" onClick={async () => { if (await flushAll()) leave() }}>
           <Layers/><b className="truncate">{session.name}</b><ChevronDown/>
         </button>
@@ -269,8 +291,8 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
         <button onClick={()=>show('trash')}><Trash2/>废纸篓</button>
         <button onClick={()=>setSettings(true)}><Settings2/>设置</button>
         <div className="resize-tree" onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
-          onPointerMove={e=>{ if (e.currentTarget.hasPointerCapture(e.pointerId)) prefs.patch({treeWidth:Math.max(180,Math.min(e.clientX,600,width-420))}) }}
-          onDoubleClick={()=>prefs.patch({treeWidth:260})}/>
+          onPointerMove={e=>{ if (e.currentTarget.hasPointerCapture(e.pointerId)) setTreeWidth(Math.max(180,Math.min(e.clientX,600,width-420))) }}
+          onDoubleClick={()=>setTreeWidth(260)}/>
       </aside>
       <main className="stage">
         {warning && <div role="alert" className="notice error">{warning}<Tool label="关闭提示" onClick={() => fail('')}><X/></Tool></div>}
@@ -288,29 +310,35 @@ function Workspace({ session, initial, leave }: { session: VaultSession; initial
         </section>}
         <div className={'panes' + (stacked?' vertical':'')} hidden={!active}>
           {visibleTabs.map(tab => <div className="pane" hidden={active!==tab && (!canSplit || split!==tab)}
-            style={{order:tab===active?0:2, flex:canSplit && tab===active?'0 0 '+ratio[ratioIndex]+'%':'1'}}
+            style={{order:tab===active?0:2, flex:canSplit && tab===active?'0 0 '+proportion+'%':'1'}}
             key={tab.entry.id+'-'+tab.doc.leaseEpoch} onFocusCapture={()=>focus(tab.entry.id)} onPointerDown={()=>focus(tab.entry.id)}>
             <DocumentView writer={tab} reopen={()=>void reopen(tab)} save={() => void flush(tab)} resolve={() => void tab.capture().then(ok=>{ if (ok) setCopy({writer:tab}) })} show={show}/>
           </div>)}
           {canSplit && <div className="resize-split" onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
-            onDoubleClick={()=>divide([56,50])}
+            onDoubleClick={()=>updateLayout({...layout,ratio:[56,50]})}
             onPointerMove={e=>{
               if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
               const box=e.currentTarget.parentElement!.getBoundingClientRect()
               const min=stacked?280:420, size=stacked?box.height:box.width
               const fraction=Math.min(size-min,Math.max(min,stacked?e.clientY-box.top:e.clientX-box.left))/size
-              divide(old=>old.map((val,i)=>i===ratioIndex?100*fraction:val))
+              updateLayout(old=>({...old,ratio:old.ratio.map((val,i)=>i===ratioIndex?100*fraction:val)}))
             }}/>}
         </div>
       </main>
     </div>
     {tabMenu && <Popup point={tabMenu.point} close={()=>setTabMenu(undefined)}>
-      <button onClick={()=>{tabMenu.tab.pinned=!tabMenu.tab.pinned;notify()}}><Pin/>{tabMenu.tab.pinned?'取消固定':'固定标签'}</button>
+      <button onClick={()=>{const k=tabMenu.tab.entry.id
+        tabMenu.tab.pinned=!tabMenu.tab.pinned
+        updateLayout(old=>({...old,pins:tabMenu.tab.pinned?[...old.pins,k]:old.pins.filter(id=>id!==k)}))}}><Pin/>{tabMenu.tab.pinned?'取消固定':'固定标签'}</button>
       {tabMenu.tab!==active && <button onClick={()=>openEntry(tabMenu.tab.entry,undefined,true)}><Columns2/>在右侧打开</button>}
       <button onClick={async()=>{for (const t of visibleTabs) if (t!==tabMenu.tab && !t.pinned) await close(t)}}>关闭其他标签</button>
       <button onClick={async()=>{for(const t of visibleTabs.slice(visibleTabs.indexOf(tabMenu.tab)+1)) if(!t.pinned) await close(t)}}>关闭右侧标签</button>
     </Popup>}
     {settings && <Settings session={session} close={()=>setSettings(false)}
+      treeWidth={treeWidth} setTreeWidth={setTreeWidth} resetLayout={()=>{
+        tabs.forEach(t=>{t.pinned=false})
+        updateLayout(initialLayout);setZen(false);setSecond('')
+      }}
       backup={()=>{setSettings(false);show('backup')}} health={()=>{setSettings(false);show('health')}}/>}
     {copy && <CopyDialog writer={copy.writer} draft={copy.draft} close={() => {
       if (copy.draft) remove(copy.writer)

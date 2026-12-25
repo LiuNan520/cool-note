@@ -134,7 +134,7 @@ export const Tools=forwardRef<ToolsHandle,ToolsProps>(function Tools(props,ref){
     }
   }
   return <>
-    {board&&<Board key={board.entry.id} state={board} catalog={catalog.items} focus={focus} go={go} report={report}
+    {board&&<Board key={board.entry.id} vaultId={props.session.vaultId} state={board} catalog={catalog.items} focus={focus} go={go} report={report}
       exit={()=>run(()=>navigate())} create={()=>show('newMap')} exchange={ids=>show('import',board.entry,undefined,ids)}
       history={()=>show('history',board.entry)} sync={()=>show('sync',board.entry)} newNote={id=>show('note',board.entry,id)} chooseLink={id=>show('attach',board.entry,id)}/>}
     {panel&&<Dialog key={panel.page+panel.entry?.id} className="fn-dialog" title={titles[panel.page]} close={close}>

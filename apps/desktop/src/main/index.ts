@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, shell, net, protocol, session, utilityProcess } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell, net, powerMonitor, protocol, session, utilityProcess } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { realpathSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
@@ -261,6 +261,7 @@ else {
       if (allow === true) client.win.destroy()
       else quitting = false
     })
+    powerMonitor.on('resume', () => service?.postMessage({ rescan: true }))
     startSchedule()
     installMenu(() => newWindow())
     newWindow()

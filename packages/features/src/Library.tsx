@@ -80,7 +80,19 @@ export function Browser({sessionId,page,target,catalog,run,open,reload,notify,cl
     </div>
   }
   if(page==='health')return <>{check&&<><p>数据库{check.ok?'完整性检查通过':'需要检查'} · {check.files} 篇笔记 · {check.maps} 张脑图</p>
-    <pre>{check.broken.join('\n')||'没有发现失联的脑图关联或不可读取的文件。'}</pre></>}</>
+    <div className="map-grid">{Object.entries(check.bytes).map(([k,value])=><p key={k}>
+      {({notes:'笔记',history:'历史',images:'图片',trash:'废纸篓'} as Record<string,string>)[k]}　{(value/1048576).toFixed(2)} MB</p>)}</div>
+    <pre>{[...check.unreadable,...check.broken].join('\n')||'没有发现失联的脑图关联或不可读取的文件。'}</pre>
+    <details><summary>疑似重复 · {check.duplicates.length} 组</summary>
+      {check.duplicates.map((paths,i)=><pre key={i}>{paths.join('\n')}</pre>)}</details>
+    <details><summary>未发现引用的图片 · {check.unreferenced.length} 项</summary>
+      <p>仅供核对，可能仍被外部文件使用。健康检查不会删除文件。</p>
+      {check.unreferenced.length>0&&<pre>{check.unreferenced.join('\n')}</pre>}</details>
+    <button className="secondary" onClick={()=>run(async()=>{
+      const report=await invoke(lib.check,{sessionId,rebuild:true});health(report)
+      notify('已重建 '+report.indexed+' 个项目的索引。')
+    })}>重新建立搜索索引</button>
+    </>}</>
   if(page==='trash')return <div className="result-list">{!trash.length&&<p>废纸篓为空</p>}{trash.map(i=><div className="row" key={i.id}>
     <Trash2/><div className="result grow"><span>{i.name}</span><small>{i.path}</small></div><button className="secondary" onClick={()=>run(async()=>{
       const restore=(name?:string)=>invoke(window.coolNote.tree.restore,{sessionId,id:i.id,opId:uid(),name})
@@ -128,26 +140,40 @@ export function Browser({sessionId,page,target,catalog,run,open,reload,notify,cl
 export function HistoryPanel({entry,sessionId,open,run,apply}:{
   entry:Entry;sessionId:string;open:LibraryProps['open'];run:LibraryProps['run'];apply:(g:Graph)=>void
 }){
-  const [versions,set]=useState<{id:string;rev:number;createdAt:number}[]>([])
-  const [preview,show]=useState<{graph?:Graph;text:string;rev:number}>()
+  const [versions,set]=useState<DataOf<'history.list'>['items']>([])
+  const [title,nameVersion]=useState('')
+  const [refresh,reload]=useState(0)
+  const [preview,show]=useState<{graph?:Graph;text:string;rev:number;id:string}>()
   useEffect(()=>{run(async()=>{
     if(entry.kind==='map')set((await invoke(window.coolNote.library.map,{sessionId,id:entry.id})).versions)
     else set((await invoke(window.coolNote.history.list,{sessionId,docId:entry.id})).items)
-  })},[entry.id])
+  })},[entry.id,refresh])
   return <>
     <p>{entry.path} · 恢复笔记时创建独立副本，保留当前原件。</p>
+    {entry.kind!=='map'&&<div className="row">
+      <input placeholder="给当前版本命名" data-testid="name-version" value={title} maxLength={255} onChange={e=>nameVersion(e.target.value)}/>
+      <button className="secondary" disabled={!title.trim()} onClick={()=>run(async()=>{
+        const current=(await invoke(window.coolNote.library.text,{sessionId,id:entry.id})).entry
+        await invoke(window.coolNote.history.create,{sessionId,docId:entry.id,baseRev:current.rev,opId:uid(),name:title.trim(),important:true})
+        nameVersion('');reload(i=>i+1)
+      })}>创建版本</button>
+    </div>}
     <div className="result-list">{!versions.length&&<p>尚无历史版本。</p>}{versions.map(v=>
-      <button className="result" key={v.id} aria-pressed={preview?.rev===v.rev} onClick={()=>run(async()=>{
+      <div className="row" key={v.id}><button className="result grow" aria-pressed={preview?.id===v.id} onClick={()=>run(async()=>{
         if(entry.kind==='map'){
           const {graph}=await invoke(window.coolNote.library.map,{sessionId,id:entry.id,version:v.id})
-          show({graph,rev:v.rev,text:graph.nodes.map(n=>n.name).join('\n')})
-        }else show({text:(await invoke(window.coolNote.history.read,{sessionId,id:v.id,docId:entry.id})).content,rev:v.rev})
-      })}>版本 {v.rev} · {new Date(v.createdAt).toLocaleString('zh-CN')}</button>)}</div>
+          show({id:v.id,graph,rev:v.rev,text:graph.nodes.map(n=>n.name).join('\n')})
+        }else show({id:v.id,text:(await invoke(window.coolNote.history.read,{sessionId,id:v.id,docId:entry.id})).content,rev:v.rev})
+      })}>{v.name||'版本 '+v.rev} · {new Date(v.createdAt).toLocaleString('zh-CN')}</button>
+      {entry.kind!=='map'&&<Tool label={v.important?'取消重要标记':'标记为重要'} onClick={()=>run(async()=>{
+        await invoke(window.coolNote.history.mark,{sessionId,docId:entry.id,id:v.id,important:!v.important,opId:uid()})
+        reload(i=>i+1)
+      })}><Star fill={v.important?'#e69d33':'none'}/></Tool>}</div>)}</div>
     {preview&&<><pre>{entry.kind==='docx'?'Word 文档，可先恢复副本查看。':preview.text.slice(0,8000)||'空白版本'}</pre>
       <button className="primary" onClick={()=>run(async()=>{
         if(preview.graph){apply({...preview.graph,sync:undefined});return}
         const name=entry.name.replace(/(\.[^.]+)$/,' - 版本 '+preview.rev+'$1')
-        const r=await invoke(window.coolNote.document.saveCopy,{sessionId,opId:uid(),docId:entry.id,parentId:entry.parentId!,name,content:preview.text})
+        const r=await invoke(window.coolNote.document.saveCopy,{sessionId,opId:uid(),docId:entry.id,parentId:entry.parentId!,name,content:preview.text,historyId:preview.id})
         await open(r.entry)
       })}>{preview.graph?'恢复为新版本':'恢复为副本'}</button></>}
   </>

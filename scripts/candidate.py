@@ -141,15 +141,18 @@ def main():
             if p.is_symlink():continue
             p.chmod(0o755 if p.is_dir() or p.stat().st_mode&0o111 else 0o644)
             if p.is_file() and verify_macho(p): binaries.append(p.name)
-        assert 'Cool Note' in binaries and 'Electron Framework' in binaries and len(binaries)>=6
+        assert {'Cool Note','Electron Framework','cool-rename'}.issubset(binaries) and len(binaries)>=6
         print('Signed arm64 binaries with verified page hashes:',len(binaries),flush=True)
         subprocess.run(['mkbom','-u','0','-g','80',root,tmp/'Bom'],check=True)
         count,kib=cpio(tmp/'Payload',root)
-        pkg=ET.Element('pkg-info',{'format-version':'2','identifier':BUNDLE+'.pkg','version':VERSION,
+        pkg=ET.Element('pkg-info',{'format-version':'2','identifier':BUNDLE,'version':VERSION,
             'install-location':'/Applications','auth':'root','relocatable':'false','overwrite-permissions':'true'})
         ET.SubElement(pkg,'payload',{'numberOfFiles':str(count),'installKBytes':str(kib)})
-        ET.SubElement(pkg,'bundle-version')
-        ET.SubElement(pkg,'upgrade-bundle')
+        versions=ET.SubElement(pkg,'bundle-version')
+        ET.SubElement(versions,'bundle',{'id':BUNDLE,'path':'./'+APP,'CFBundleIdentifier':BUNDLE,
+            'CFBundleShortVersionString':VERSION,'CFBundleVersion':str(info['CFBundleVersion'])})
+        upgrades=ET.SubElement(pkg,'upgrade-bundle')
+        ET.SubElement(upgrades,'bundle',{'id':BUNDLE})
         ET.SubElement(pkg,'update-bundle')
         ET.SubElement(pkg,'atomic-update-bundle')
         ET.SubElement(pkg,'strict-identifier')

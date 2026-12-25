@@ -9,6 +9,7 @@ import { blankDocx, encodeWord, openWord } from './word'
 import { carryImages } from './attachments'
 import { nativeRename } from './native'
 import { setupTree } from './tree'
+import { capture, recordPrevious, restoreContent, setupHistory, type Image } from './history'
 
 type Row = Omit<Entry, 'path'> & { diskId: string; digest: string | null; modifiedAt: number }
 type Lease = { sessionId: string; epoch: number; token: string; digest: string; diskId: string; editSeq: number; kind: Entry['kind']; draftSource?: string; encoding: string }
@@ -19,14 +20,14 @@ type Create = RequestOf<'tree.create'> | RequestOf<'document.saveCopy'>
 type Intent = {
   opId: string; type: 'save' | 'create' | 'copy'; id: string; parentId: string; name: string;
   kind: Entry['kind']; stage: string; diskToken: string; expected: string; diskId?: string;
-  before?: string; priorId?: string; baseRev: number; editSeq: number; leaseEpoch: number;
+  assets?: Image[]; sync?: boolean; before?: string; priorId?: string; baseRev: number; editSeq: number; leaseEpoch: number;
 }
 type Journal = { fingerprint: string; state: string; intent: string; receipt: string | null }
 type Fault = (phase: 'prepared' | 'replaced' | 'committed') => void
 
 function fingerprint(req: Save | Create | RequestOf<'draft.put'>) {
   const { sessionId, requestId, ...data } = req
-  return hash(JSON.stringify(data, Object.keys(data).sort()))
+  return hash(JSON.stringify(data, [...Object.keys(data), 'mapId', 'rev'].sort()))
 }
 const order = new Intl.Collator('zh-CN', { numeric: true })
 
@@ -57,6 +58,7 @@ export class Vault {
     try {
       this.drafts = drafts = openDrafts(dataDir, hash([this.vaultId, this.rootIdentity].join('/')))
       setupTree(this)
+      setupHistory(this)
       this.recover()
       this.scan()
     } catch (e) {
@@ -159,11 +161,14 @@ export class Vault {
   }
   nameKey(name: string) { return this.caseInsensitive ? key(name) : name.normalize('NFC') }
 
-  scan() {
+  scan(verifyContents = false) {
     this.checkRoot()
     const seen = new Set<string>([this.rootId])
-    const existing = this.db.prepare("SELECT * FROM entries WHERE state='live' AND parentId IS NOT NULL AND kind<>'map'").all() as Row[]
-    const byId = new Map(existing.map(r => [r.diskId, r]))
+    const existing = this.db.prepare(`SELECT * FROM entries WHERE state IN ('live','missing')
+      AND parentId IS NOT NULL AND kind<>'map' ORDER BY state='live'`).all() as (Row & { state: string })[]
+    // A moved-out file may return with its original physical identity. Never
+    // reuse a missing identity just because the name or contents match.
+    const byId = new Map(existing.map(r => [r.kind + ':' + r.diskId, r]))
     const changes: Row[] = []
     const pending = [{ path: this.root, parentId: this.rootId }]
     while (pending.length) {
@@ -179,23 +184,30 @@ export class Vault {
         const stat = lstatSync(child)
         if (kind !== 'folder' && stat.nlink > 1) continue
         const diskId = identity(child)
-        const prev = byId.get(diskId)
-        const old = prev?.kind === kind ? prev : null
+        const old = byId.get(kind + ':' + diskId)
         const id = old?.id ?? randomUUID()
         if (seen.has(id)) continue
         seen.add(id)
-        if (!old || old.name !== name || old.parentId !== parentId || (kind !== 'folder' && old.modifiedAt !== stat.mtimeMs)) {
+        if (!old || old.state === 'missing' || old.name !== name || old.parentId !== parentId ||
+          (kind !== 'folder' && (old.modifiedAt !== stat.mtimeMs ||
+            (verifyContents && old.digest && (stat.size > 64 * 1024 * 1024 || old.digest !== readBytes(child).digest))))) {
           changes.push({ id, kind, parentId, name, diskId, rev: (old?.rev ?? 0) + 1, digest: null, modifiedAt: stat.mtimeMs })
         }
         if (kind === 'folder') pending.push({ path: child, parentId: id })
       }
     }
-    const removed = existing.filter(r => !seen.has(r.id))
+    const removed = existing.filter(r => r.state === 'live' && !seen.has(r.id))
     if (!changes.length && !removed.length) return false
     this.transaction(() => {
       const hide = this.db.prepare("UPDATE entries SET state='missing' WHERE id=?")
       for (const entry of [...changes, ...removed]) hide.run(entry.id)
       for (const row of changes) this.upsert(row)
+      // A database-only map follows its parent identity, including a temporary
+      // move outside the library. Orphans must not break the whole catalog.
+      this.db.exec(`UPDATE entries SET state='missing' WHERE kind='map' AND state='live'
+          AND parentId IN (SELECT id FROM entries WHERE state='missing');
+        UPDATE OR IGNORE entries SET state='live' WHERE kind='map' AND state='missing'
+          AND parentId IN (SELECT id FROM entries WHERE kind='folder' AND state='live')`)
       this.bump()
     })
     return true
@@ -233,15 +245,15 @@ export class Vault {
     let readOnly = protectedFile || (text.encoding === 'GB18030' && !requested) || !req.writable || !(mode & 0o222) || Boolean(held && held.sessionId !== req.sessionId)
     try { accessSync(path, constants.W_OK) } catch { readOnly = true }
     const lease: Lease = { sessionId: req.sessionId, epoch: randomInt(1, 2 ** 46), token: randomUUID(), digest, diskId, editSeq: -1, kind: row.kind, encoding: text.encoding }
-    const latest = this.drafts.prepare('SELECT baseRev,editSeq,savedAt,content FROM drafts WHERE docId=? ORDER BY savedAt DESC,rowid DESC LIMIT 1')
-    let draft = latest.get(row.id) as Draft | undefined
+    const latest = this.drafts.prepare('SELECT baseRev,editSeq,savedAt,content FROM drafts WHERE docId=? AND content<>? ORDER BY savedAt DESC,rowid DESC LIMIT 1')
+    let draft = latest.get(row.id, text.content) as Draft | undefined
     // A replacing editor may have created a new file identity. Offer a detached
     // draft as a conflict, never transfer identity or write access to the new file.
     if (!draft) {
       const candidates = this.db.prepare("SELECT id FROM entries WHERE parentId=? AND nameKey=? AND kind=? AND state='missing'")
         .all(row.parentId, this.nameKey(row.name), row.kind)
       for (const candidate of candidates) {
-        const orphan = latest.get(candidate.id) as Draft | undefined
+        const orphan = latest.get(candidate.id, text.content) as Draft | undefined
         if (orphan && (!draft || draft.savedAt < orphan.savedAt)) {
           draft = { ...orphan, baseRev: 0 }
           lease.draftSource = String(candidate.id)
@@ -320,10 +332,12 @@ export class Vault {
     accessSync(path, constants.W_OK)
     const bytes = row.kind === 'docx' ? encodeWord(req.content, disk.bytes) : encode(req.content, lease.encoding)
     this.putDraft(req, Date.now())
-    this.keepVersion(disk.digest, disk.bytes)
+    const expected = hash(bytes)
+    const assets = expected === disk.digest ? [] : capture(this, path, row.kind, disk)
     return this.prepare(req, {
       opId: req.opId, type: 'save', id: row.id, parentId: row.parentId, name: row.name, kind: row.kind,
-      stage: randomUUID(), expected: hash(bytes), diskToken: randomUUID(), before: disk.digest, priorId: disk.diskId,
+      stage: randomUUID(), expected, diskToken: randomUUID(), before: disk.digest, priorId: disk.diskId,
+      assets, sync: Boolean(req.syncGuard),
       baseRev: row.rev, editSeq: req.editSeq, leaseEpoch: req.leaseEpoch,
     }, bytes, disk.mode) as SaveReceipt
   }
@@ -339,29 +353,29 @@ export class Vault {
     if (kind !== 'folder' && !name.toLowerCase().endsWith('.' + kind)) name = safeName(name + '.' + kind)
     if (name.startsWith('.')) fail('UNSAFE_PATH')
     if (readdirSync(parent).some(n => this.nameKey(n) === this.nameKey(name))) fail('NAME_EXISTS')
-    if (kind === 'md' && 'content' in req) {
+    let content = 'content' in req ? req.content : ''
+    if ('content' in req && req.historyId) {
+      content = restoreContent(this, req.docId, req.historyId, req.content, parent)
+    } else if (kind === 'md' && 'content' in req) {
       const origin = this.db.prepare("SELECT parentId FROM entries WHERE id=? AND state='live'").get(req.docId)
       if (origin?.parentId && origin.parentId !== req.parentId) carryImages(this.folderPath(String(origin.parentId)), parent, req.content)
     }
     const bytes = kind === 'docx'
       ? ('content' in req ? encodeWord(req.content) : blankDocx())
-      : encode('content' in req ? req.content : '')
+      : encode(content)
     const result = this.prepare(req, {
       opId: req.opId, type: 'kind' in req ? 'create' : 'copy', kind, parentId: req.parentId,
       id: randomUUID(), name, stage: randomUUID(), expected: hash(bytes), diskToken: randomUUID(),
       baseRev: 0, leaseEpoch: 0, editSeq: 0,
     }, bytes, 0o600) as DataOf<'tree.create'> | DataOf<'document.saveCopy'>
-    if (owner && 'content' in req) {
-      this.drafts.prepare('DELETE FROM drafts WHERE docId=? AND content=?').run(owner.draftSource ?? req.docId, req.content)
+    if (owner && 'content' in req && !req.historyId) {
+      const sourceId = owner.draftSource ?? req.docId
+      const matches = this.drafts.prepare('SELECT opId FROM drafts WHERE docId=? AND content=?').all(sourceId, req.content)
+      for (const match of matches) this.supersede(sourceId, String(match.opId))
+      this.drafts.prepare('DELETE FROM drafts WHERE docId=? AND content=?').run(sourceId, req.content)
     }
     return result
   }
-  private keepVersion(digest: string, bytes: Buffer) {
-    const path = join(this.meta, digest + '.history')
-    if (!existsSync(path)) writeNew(path, bytes)
-    if (readBytes(path).digest !== digest) fail('INVALID_FORMAT')
-  }
-
   private staged(intent: Intent) {
     if (!/^[a-f0-9-]{36}$/.test(intent.stage)) fail('INVALID_FORMAT')
     return join(this.meta, intent.stage + '.pending')
@@ -440,9 +454,8 @@ export class Vault {
     const result = this.transaction(() => {
       this.upsert({ id, parentId, name, kind, rev, diskId, digest: intent.expected, modifiedAt: lstatSync(path).mtimeMs })
       if (intent.type !== 'save') this.db.prepare('UPDATE entries SET rev=rev+1 WHERE id=?').run(parentId)
-      if (intent.before) {
-        this.db.prepare('INSERT INTO history(id,docId,rev,digest,createdAt) VALUES(?,?,?,?,?)')
-          .run(randomUUID(), id, intent.baseRev, intent.before, savedAt)
+      if (intent.before && intent.before !== intent.expected) {
+        recordPrevious(this, id, intent.baseRev, intent.before, savedAt, intent.assets ?? [], intent.sync)
       }
       const result = intent.type === 'save' ? receipt : intent.type === 'copy'
         ? { entry: this.entry(id), receipt } : { entry: this.entry(id), parentRev: this.row(parentId).rev, diskToken }
@@ -458,8 +471,21 @@ export class Vault {
     this.settle(intent)
     return result
   }
+  // After a crash, an explicit later save or a confirmed copy resolves the
+  // older staged save. Refuse any late replay without deleting its evidence.
+  private supersede(docId: string, confirmedOp?: string) {
+    const pending = this.db.prepare("SELECT opId,intent FROM journal WHERE state='prepared'").all()
+    for (const op of pending) {
+      if (confirmedOp && op.opId !== confirmedOp) continue
+      const intent: Intent = JSON.parse(String(op.intent))
+      if (intent.type === 'save' && intent.id === docId) {
+        this.db.prepare("UPDATE journal SET state='conflict' WHERE opId=?").run(op.opId)
+      }
+    }
+  }
   private settle(intent: Intent) {
     if (intent.type === 'save') {
+      this.supersede(intent.id)
       const staged = this.staged(intent)
       if (existsSync(staged)) {
         try {

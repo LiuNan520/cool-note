@@ -39,7 +39,7 @@ export const schemas = {
   'library.mark': write.extend({ id, favorite: z.boolean().optional(), tags: z.array(name).max(100).optional(), visited: z.boolean().optional() }),
   'library.search': session.extend({ query: z.string().max(1024), quick: z.boolean(), offset: seq.optional() }),
   'library.smart': write.extend({ name, query: z.string().max(1024).nullable() }),
-  'library.check': session,
+  'library.check': session.extend({rebuild:z.boolean().optional()}),
   'library.import': write.extend({ parentId: id, maps: z.array(z.object({ name, graph: graphSchema })).min(1).max(100) }),
   'transfer.plan': session,
   'transfer.schedule': write.extend({action:z.enum(['select','disable','run']), includeTrash:z.boolean().optional()}),
@@ -153,7 +153,8 @@ export interface Results {
   'library.mark': { done:boolean }
   'library.search': { items: SearchHit[]; total: number; failed: number }
   'library.smart': { done:boolean }
-  'library.check': { files:number; maps:number; broken:string[]; ok:boolean }
+  'library.check': { files:number; maps:number; broken:string[]; ok:boolean; indexed?:number
+    bytes:{notes:number;images:number;history:number;trash:number};duplicates:string[][];unreferenced:string[];unreadable:string[] }
   'library.import': { entries: Entry[] }
   'transfer.backup': { count: number; bytes:number }
   'transfer.restore': { count: number }

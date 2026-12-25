@@ -159,16 +159,4 @@ export function trashList(v: Vault) {
     WHERE e.state='trash' ORDER BY t.deletedAt DESC`).all() as unknown as Entry[] }
 }
 
-export function historyList(v: Vault, docId: string) {
-  v.entry(docId)
-  return { items: v.db.prepare('SELECT id,rev,createdAt,name FROM history WHERE docId=? ORDER BY rev DESC,createdAt DESC')
-    .all(docId) as { id: string; rev: number; createdAt: number; name: string | null }[] }
-}
-export function historyRead(v: Vault, docId: string, id: string) {
-  const kind = v.entry(docId).kind
-  const digest = v.db.prepare('SELECT digest FROM history WHERE docId=? AND id=?').get(docId, id)?.digest
-  if (typeof digest !== 'string' || !/^[0-9a-f]{64}$/.test(digest)) fail('NOT_FOUND')
-  const disk = readBytes(join(v.meta, digest + '.history'))
-  if (digest !== disk.digest) fail('INVALID_FORMAT')
-  return { content: kind === 'docx' ? disk.bytes.toString('base64') : decode(disk.bytes).content }
-}
+export { historyList, historyRead } from './history'

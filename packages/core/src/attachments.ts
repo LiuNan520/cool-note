@@ -66,14 +66,7 @@ export function putAttachment(lib: Vault, req: RequestOf<'attachment.put'>) {
  */
 export function carryImages(sourceDir: string, targetDir: string, markdown: string) {
   if (sourceDir === targetDir) return
-  const refs = new Set<string>()
-  for (const match of markdown.matchAll(/!\[[^\]\n]*\]\(\s*<?([^\s)>]+)|<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)) {
-    let path: string
-    try { path = decodeURIComponent(match[1] ?? match[2]).replace(/^\.\//, '') }
-    catch { continue }
-    if (!path || /^([a-z]+:|\/|#)/i.test(path) || !/\.(png|jpe?g|bmp|webp|gif)$/i.test(path)) continue
-    refs.add(path)
-  }
+  const refs = new Set(imageReferences(markdown).map(ref => ref.path))
   const images: { file: string; bytes: Buffer }[] = []
   let total = 0
   for (const path of refs) {
@@ -94,4 +87,41 @@ export function carryImages(sourceDir: string, targetDir: string, markdown: stri
     writeNew(file, bytes)
     if (!readBytes(file, MAX_IMAGE).bytes.equals(bytes)) fail('IO_ERROR')
   }
+}
+
+// Only local image URLs supported by readAttachment participate. Retain the
+// exact token offset so a restored version never rewrites surrounding prose.
+export function imageReferences(markdown: string) {
+  const refs: { path: string; start: number; end: number }[] = []
+  for (const match of markdown.matchAll(/!\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)>]+))|<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)) {
+    const raw = match[1] ?? match[2] ?? match[3]
+    let path: string
+    try { path = decodeURIComponent(raw).replace(/^\.\//, '') }
+    catch { continue }
+    if (!path || /^([a-z]+:|\/|#)/i.test(path) || !/\.(png|jpe?g|bmp|webp|gif)$/i.test(path)) continue
+    const start = match.index + match[0].lastIndexOf(raw)
+    refs.push({ path, start, end: start + raw.length })
+  }
+  return refs
+}
+
+export function snapshotImage(parent: string, path: string) {
+  const parts = path.split('/').map(safeName)
+  if (parts.some(name => name.startsWith('.'))) fail('UNSAFE_PATH')
+  const filename = parts.pop()!
+  const dir = parts.reduce((p, n) => directory(join(p, n)), parent)
+  const image = readBytes(join(dir, filename), MAX_IMAGE)
+  imageType(image.bytes, filename)
+  return image
+}
+
+export function restoreImage(parent: string, path: string, bytes: Buffer) {
+  imageType(bytes, path)
+  const digest = hash(bytes)
+  const filename = safeName(digest + extname(path).toLowerCase())
+  const dir = directory(join(directory(join(parent, 'assets'), true), 'restored'), true)
+  const file = join(dir, filename)
+  if (!existsSync(file)) writeNew(file, bytes)
+  if (readBytes(file, MAX_IMAGE).digest !== digest) fail('NAME_EXISTS')
+  return 'assets/restored/' + filename
 }

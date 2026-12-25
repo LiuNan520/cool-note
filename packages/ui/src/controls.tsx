@@ -26,7 +26,7 @@ export function Dialog({ title, children, close, className = '' }: {
     return () => dialog.close()
   }, [])
   return createPortal(<dialog ref={ref} aria-labelledby={id} className={'dialog ' + className}
-    onCancel={e => { e.preventDefault(); close?.() }}>
+    onCancel={e => { e.preventDefault(); e.stopPropagation(); close?.() }}>
     <header><h2 id={id}>{title}</h2>{close && <Tool label="关闭对话框" onClick={close}><X/></Tool>}</header>
     {children}
   </dialog>, document.body)

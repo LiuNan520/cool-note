@@ -8,20 +8,24 @@ import type { CatalogItem,Entry,Graph,GraphEdge,GraphNode,Link,Point } from '@co
 import { layouts } from '@cool-note/contracts'
 import { card,connect,treePositions,uid } from '../../contracts/src/model'
 import { floatingEnds,type Side } from './geometry'
+import {membership,arrange,translate,ungroup,wrap,type Group} from './groups'
 import { attach, BoardState,freshPoint } from './controller'
+import {NodeIcon,NodeIcons,defaultIcon} from '../../ui/src/NodeIcons'
 import { Tool } from '../../ui/src/controls'
 
 const statuses={todo:'未开始',doing:'进行中',done:'已完成',blocked:'卡住了'}
 const shapes={rounded:'圆角矩形',rect:'矩形',oval:'椭圆形',circle:'圆形',diamond:'菱形',pill:'胶囊形',text:'纯文字'}
 const colors=['#ffffff','#f3f4f6','#eaf2ff','#e9f7ef','#fff6d9','#fff0e3','#fdecec','#f2ecff','#fcecf3']
 const sides={top:Position.Top,left:Position.Left,right:Position.Right,bottom:Position.Bottom}
-type CardNode=Node<{n:GraphNode;catalog:CatalogItem[];go:(l:Link)=>void;icon?:string},'card'>
-const Card=memo(function Card({data:{n,catalog,go,icon},selected,dragging}:NodeProps<CardNode>){
+type CardNode=Node<{n:GraphNode;catalog:CatalogItem[];go:(l:Link)=>void;resize:(width?:number)=>void;icon?:string},'card'>
+const Card=memo(function Card({data:{n,catalog,go,resize,icon},selected,dragging}:NodeProps<CardNode>){
   const targets=new Set(n.links.map(l=>l.docId))
+  const ref=useRef<{pageX:number;initial:number}|null>(null)
+  const flow=useReactFlow()
   return <div className={'card '+(n.shape||'rounded')+(selected?' selected':'')+(dragging?' dragging':'')} title={[n.name,n.note,n.description].filter(Boolean).join('\n')}
-    style={{background:n.color,color:n.color?'#1f2328':undefined,width:n.width,maxWidth:n.width}}>
+    style={{background:n.color,borderColor:selected?undefined:n.borderColor,color:n.titleColor??(n.color?'#1f2328':undefined),width:n.width,maxWidth:n.width,minWidth:n.width?Math.min(n.width,180):undefined}}>
     <div className="card-row"><span className={'dot dot-'+n.status} title={statuses[n.status]}/>
-      {icon?<img className="card-icon" src={icon}/>:n.iconId?<span>{n.iconId}</span>:<Layers size={18}/>}
+      <NodeIcon id={n.iconId} image={icon}/>
       <b className="card-name">{n.name||'新卡片'}</b>{n.lock&&<Lock size={12}/>}
       {n.folded&&<ChevronRight size={13}/>}
       {targets.size>0&&n.density!=='compact'&&<small><Link2 size={13}/> {targets.size}</small>}
@@ -30,6 +34,13 @@ const Card=memo(function Card({data:{n,catalog,go,icon},selected,dragging}:NodeP
     {n.density!=='compact'&&!!n.tags.length&&<div className="card-note">{n.tags.map(t=>'#'+t).join(' ')}</div>}
     {n.source?.pending&&<small className="error">来源待核对</small>}
     {n.density==='expanded'&&n.links.slice(0,5).map(l=><button className="nodrag map-ref" key={l.id} onClick={()=>go(l)}><FileText/>{catalog.find(i=>i.id===l.docId)?.name??'目标已失联'}</button>)}
+    {selected&&!n.lock&&<i className="node-size nodrag nopan" title="拖动调整宽度，双击恢复自动宽度"
+      onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);ref.current={pageX:e.clientX,initial:e.currentTarget.parentElement!.offsetWidth}}}
+      onPointerMove={e=>{
+        if(!ref.current)return
+        const width=Math.max(140,Math.min(600,Math.round(ref.current.initial+(e.clientX-ref.current.pageX)/flow.getZoom())))
+        resize(width)
+      }} onLostPointerCapture={()=>{ref.current=null}} onDoubleClick={e=>{e.stopPropagation();resize()}}/>}
     {Object.entries(sides).map(([id,position])=><Handle key={id} id={id} type="source" position={position} className="handle"/>)}
   </div>
 })
@@ -50,18 +61,40 @@ function Relation({source,target,data,markerStart,markerEnd,selected,id}:EdgePro
     {line.label&&<EdgeLabelRenderer><span className="edge-label" style={{transform:'translate(-50%, -50%) translate('+x+'px,'+y+'px)'}}>{line.label}</span></EdgeLabelRenderer>}
   </>
 }
-const nodeTypes={card:Card}
+type GroupNode=Node<{group:Group;count:number;related:number;toggle:()=>void},'cluster'>
+function Cluster({data:{group,count,related,toggle},selected}:NodeProps<GroupNode>){
+  const ink=group.color||'#7791b6'
+  return <div className={'group-box'+(selected?' current':'')+(group.collapsed?' collapsed':'')}
+    style={{width:group.collapsed?232:Math.max(160,group.width),height:group.collapsed?64:Math.max(74,group.height),borderColor:ink,background:group.collapsed?'var(--bg)':ink+'12'}}>
+    <div className="group-title">{group.locked&&<Lock/>}<strong>{group.name}</strong>
+      {!group.region&&<button className="nodrag" aria-label={group.collapsed?'展开分组':'折叠分组'} onClick={e=>{e.stopPropagation();toggle()}}>{group.collapsed?<ChevronRight/>:<ChevronDown/>}</button>}</div>
+    {group.collapsed&&<small>{count} 个节点 · {related} 个关联目标</small>}
+    {group.collapsed&&Object.entries(sides).map(([id,position])=><Handle key={id} id={id} type="source" position={position} isConnectable={false} style={{opacity:0}}/>)}
+  </div>
+}
+const nodeTypes={card:Card,cluster:Cluster}
 const edgeTypes={relation:Relation}
 interface Props {
-  state:BoardState;catalog:CatalogItem[];focus?:string;exit:()=>void;go:(link:Link)=>void;create:()=>void
+  state:BoardState;vaultId:string;catalog:CatalogItem[];focus?:string;exit:()=>void;go:(link:Link)=>void;create:()=>void
   exchange:(ids:string[])=>void;history:()=>void;sync:()=>void;newNote:(nodeId:string)=>void; chooseLink:(nodeId:string)=>void; report:(e:unknown)=>void
 }
 export function Board(props:Props){return <ReactFlowProvider><Canvas {...props}/></ReactFlowProvider>}
-function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNote,chooseLink,report}:Props){
+function Canvas({state,vaultId,catalog,exit,go,focus,create,exchange,history,sync,newNote,chooseLink,report}:Props){
   const g=state.graph
   const flow=useReactFlow()
   const [selected,select]=useState<string[]>(focus?[focus]:[])
   const [edge,setEdge]=useState('')
+  const [groupId,chooseGroup]=useState('')
+  const [snap,setSnap]=useState(false)
+  const [alt,alternate]=useState(false)
+  useEffect(()=>{
+    const held=(e:KeyboardEvent)=>alternate(e.altKey)
+    const released=()=>alternate(false)
+    window.addEventListener('keydown',held);window.addEventListener('keyup',held);window.addEventListener('blur',released)
+    return()=>{window.removeEventListener('keydown',held);window.removeEventListener('keyup',held);window.removeEventListener('blur',released)}
+  },[])
+  const structure=useMemo(()=>membership(g),[g])
+  const group=structure.groups.get(groupId)
   const [draft,setDraft]=useState<Record<string,Point>>({})
   const [preview,setPreview]=useState<Graph['layout']>()
   const [menu,setMenu]=useState<'layout'|'search'|'more'|''>('')
@@ -75,17 +108,44 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
   const relation=g.edges.find(e=>e.id===edge)
   const sorted=useMemo(()=>preview?treePositions(g,preview):tree?(g.treePositions??treePositions(g)):null,[g,preview,tree])
   const positions=(n:GraphNode):Point=>draft[n.id]??sorted?.[n.id]??n
-  const chosen=(ids:string[])=>{select(ids);setEdge('');showContext(undefined)}
+  const chosen=(ids:string[])=>{select(ids);setEdge('');chooseGroup('');showContext(undefined)}
   const focusName=()=>requestAnimationFrame(()=>{nameRef.current?.focus();nameRef.current?.select()})
   const change=(fields:Partial<Graph>,key='')=>state.change({...g,...fields},key)
   const patch=(values:Partial<GraphNode>,key='')=>{
     if(!active)return
-    change({nodes:g.nodes.map(n=>selected.includes(n.id)&&(n.lock!=='all'||'lock'in values)?{...n,...values}:n)},key?active.id+key:'')
+    if('parentId' in values&&values.parentId){let id:string|null=values.parentId;while(id){if(id===active.id){report(new Error('不能把节点放入自己的分支。'));return}id=g.nodes.find(n=>n.id===id)?.parentId??null}}
+    change({nodes:g.nodes.map(n=>selected.includes(n.id)&&!structure.locked.has(n.id)&&(n.lock!=='all'||'lock'in values)?{...n,...values}:n)},key?active.id+key:'')
+  }
+  function patchGroup(id:string,fields:Partial<Group>){
+    const cur=state.graph
+    if(!cur.groups||structure.locked.has(id))return
+    state.change({...cur,groups:cur.groups.map(c=>c.id===id?{...c,...fields}:c)},'name' in fields?'group-'+id:'')
+  }
+  function measure(n:GraphNode){
+    const size=flow.getNode(n.id)?.measured
+    const {x,y}=positions(n)
+    return {x,y,width:size?.width??n.width??200,height:size?.height??64}
+  }
+  function makeGroup(region=false){
+    try{
+      const {graph,group}=wrap(g,selected,measure,region)
+      state.change(graph);chosen([]);chooseGroup(group.id)
+    }catch(e){report(e)}
   }
   const editLine=(p:Partial<GraphEdge>)=>change({edges:g.edges.map(e=>e.id===edge?{...e,...p}:e)},'line-'+edge)
   function locate(id:string){
     const node=state.graph.nodes.find(n=>n.id===id)
     if(!node)return
+    if(!tree&&structure.collapsed.has(id)){
+      const parents=structure.ancestors(node.group)
+      change({groups:g.groups?.map(c=>parents.includes(c)?{...c,collapsed:false}:c)})
+    }
+    if(tree&&hidden.has(id)){
+      let p=node.parentId
+      const path=new Set<string>()
+      while(p){path.add(p);p=g.nodes.find(n=>n.id===p)?.parentId??null}
+      change({nodes:g.nodes.map(n=>path.has(n.id)&&n.lock!=='all'?{...n,folded:false}:n)})
+    }
     const p=positions(node)
     chosen([id]);void flow.setCenter(p.x+190,p.y+40,{zoom:1})
   }
@@ -96,13 +156,14 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
   }
   function add(p=center(),parentId:string|null=null,from='',entry?:Entry){
     const n=card(entry?entry.name.replace(/\.[^.]+$/,''):'新卡片',freshPoint(g,p),parentId)
+    n.iconId=defaultIcon(g,vaultId)
     if(entry)n.links.push({id:uid(),docId:entry.id,kind:entry.kind==='map'?'map':'file'})
     const next={...g,nodes:[...g.nodes,n],edges:from?connect(g.edges,from,n.id):g.edges,treePositions:undefined}
     state.change(next)
     chosen([n.id]);setMenu('');focusName()
   }
   function remove(){
-    const gone=new Set(g.nodes.filter(n=>!n.lock&&selected.includes(n.id)).map(n=>n.id))
+    const gone=new Set(g.nodes.filter(n=>!n.lock&&!structure.locked.has(n.id)&&selected.includes(n.id)).map(n=>n.id))
     const parents=new Map(g.nodes.map(n=>[n.id,n.parentId]))
     if(!gone.size&&!edge)return
     change({nodes:g.nodes.filter(n=>!gone.has(n.id)).map(n=>{
@@ -123,13 +184,14 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
     setPreview(undefined);setMenu('');setTimeout(()=>void flow.fitView({maxZoom:1,padding:.25}),40)
   }
   function keydown(e:React.KeyboardEvent){
-    if(e.nativeEvent.isComposing||e.keyCode===229)return
+    if((e.target as Element).closest('dialog')||e.nativeEvent.isComposing||e.keyCode===229)return
     if((e.target as HTMLElement).closest('input,textarea,select,[contenteditable=true]')){
       if(e.key==='Escape')(e.target as HTMLElement).blur()
       return
     }
     const cmd=e.metaKey||e.ctrlKey
     if(cmd && e.key==='a')chosen(g.nodes.map(n=>n.id))
+    else if(cmd&&e.key==='g'&&selected.length&&!tree)makeGroup(e.shiftKey)
     else if(cmd&&e.key==='z')state.undo(e.shiftKey)
     else if(cmd&&e.key==='d'&&active)duplicate()
     else if(cmd&&e.key==='s')void state.flush()
@@ -152,16 +214,28 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
       while(p){const item=index.get(p);if(item?.folded){hidden.add(n.id);break}p=item?.parentId??null}
     }
   }
-  const nodes:CardNode[]=g.nodes.map(n=>{
+  const nodes:Array<CardNode|GroupNode>=g.nodes.map(n=>{
+    if(!tree&&structure.collapsed.has(n.id))hidden.add(n.id)
     const {x,y}=positions(n)
     return {id:n.id,type:'card',position:{x,y},hidden:hidden.has(n.id),selected:selected.includes(n.id),
-      draggable:!n.lock&&!preview, data:{n,catalog,go,icon:g.icons?.[n.iconId??'']}}
+      draggable:!n.lock&&!preview&&!structure.locked.has(n.id),data:{n,catalog,go,icon:g.icons?.[n.iconId??''],resize:(width?:number)=>{
+        const cur=state.graph
+        if(!n.lock)state.change({...cur,nodes:cur.nodes.map(i=>i.id===n.id?{...i,width}:i)},'size-'+n.id)
+      }}}
   })
+  if(!tree)for(const c of g.groups??[]){
+    const list=structure.members.get(c.id)??[]
+    const targets=new Set(list.flatMap(n=>n.links.map(l=>l.docId)))
+    nodes.unshift({id:c.id,type:'cluster',data:{group:c,count:list.length,related:targets.size,toggle:()=>patchGroup(c.id,{collapsed:!c.collapsed})},
+      position:draft[c.id]??{x:c.x,y:c.y},draggable:!c.locked&&!structure.locked.has(c.id)&&!preview,selectable:true,selected:groupId===c.id,
+      hidden:structure.collapsed.has(c.id),zIndex:c.collapsed?0:-520+structure.ancestors(c.parent).length,dragHandle:'.group-title'})
+  }
+  const endpoint=(id:string)=>tree?id:structure.collapsed.get(id)??id
   const doing=new Set(g.nodes.filter(n=>n.status==='doing').map(n=>n.id))
-  const lines:Edge[]=g.edges.map(line=>{
+  const lines:Edge[]=g.edges.filter(line=>endpoint(line.a)!==endpoint(line.b)).map(line=>{
     const animated=line.activity==='always'||(line.activity==='follow'&&(doing.has(line.a)||doing.has(line.b)))
     const marker={type:MarkerType.ArrowClosed,color:animated?'#ec4899':line.color??'#a3a8b0'}
-    return {id:line.id,source:line.a,target:line.b,type:'relation',selected:line.id===edge,
+    return {id:line.id,source:endpoint(line.a),target:endpoint(line.b),type:'relation',selected:line.id===edge,
       data:{line,active:animated},markerStart:['both','backward'].includes(line.direction)?marker:undefined,
       markerEnd:['both','forward'].includes(line.direction)?marker:undefined}
   })
@@ -170,12 +244,9 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
     if(tree)change({treePositions:{...sorted,...points}})
     else change({nodes:g.nodes.map(n=>n.lock?n:{...n,...points[n.id]})})
   }
-  function align(axis:'x'|'y',space=false){
-    const members=g.nodes.filter(n=>selected.includes(n.id)).sort((a,b)=>positions(a)[axis]-positions(b)[axis])
-    const min=positions(members[0])[axis], max=positions(members.at(-1)!)[axis]
-    const points:Record<string,Point>={}
-    members.forEach((n,i)=>{if(!n.lock){const {x,y}=positions(n);points[n.id]={x,y,[axis]:space?min+i*(max-min)/(members.length-1):min}}})
-    positionChange(points)
+  function align(action:string){
+    const members=g.nodes.filter(n=>selected.includes(n.id)&&!structure.locked.has(n.id))
+    positionChange(arrange(members,measure,action))
   }
   const view=tree?g.treeViewport:g.viewport
   const drop=(e:React.DragEvent)=>{
@@ -204,20 +275,25 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
       <ReactFlow nodes={nodes} edges={lines} nodeTypes={nodeTypes} edgeTypes={edgeTypes} minZoom={.1} maxZoom={2}
         defaultViewport={view} fitView={!view&&g.nodes.length>0} fitViewOptions={{maxZoom:1,padding:.25}}
         connectionMode={ConnectionMode.Loose} deleteKeyCode={null} multiSelectionKeyCode="Shift" selectionKeyCode="Shift"
-        panOnScroll zoomOnScroll={false} zoomActivationKeyCode={['Meta','Control']} snapGrid={[12,12]}
+        panOnScroll zoomOnScroll={false} zoomActivationKeyCode={['Meta','Control']} snapGrid={[12,12]} snapToGrid={snap&&!alt}
         onPaneClick={()=>{chosen([]);setMenu('')}} onPaneContextMenu={e=>{e.preventDefault();chosen([]);contextAt(e.clientX,e.clientY)}}
         onNodeContextMenu={(e,n)=>{e.preventDefault();if(!selected.includes(n.id))chosen([n.id]);contextAt(e.clientX,e.clientY)}}
-        onNodeClick={(_,n)=>{setEdge('');showContext(undefined);if(!selected.includes(n.id))select([n.id])}}
-        onNodeDoubleClick={(_,n)=>{chosen([n.id]);focusName()}}
+        onNodeClick={(_,n)=>{if(n.type==='cluster'){chosen([]);chooseGroup(n.id);return}chooseGroup('');setEdge('');showContext(undefined);if(!selected.includes(n.id))select([n.id])}}
+        onNodeDoubleClick={(_,n)=>{if(n.type!=='cluster'){chosen([n.id]);focusName()}}}
         onEdgeClick={(_,e)=>{if(e.id.startsWith('tree-'))return;chosen([]);setEdge(e.id)}}
         onNodesChange={changes=>{
-          const sel=changes.filter(c=>c.type==='select')
+          const sel=changes.filter(c=>c.type==='select').filter(c=>!structure.groups.has(c.id))
           if(sel.length)select(old=>{const next=new Set(old);for(const c of sel)c.selected?next.add(c.id):next.delete(c.id);return [...next]})
           const moves=changes.filter(c=>c.type==='position')
           if(moves.length)setDraft(old=>{const next={...old};for(const c of moves)if(c.position)next[c.id]=c.position;return next})
         }}
-        onNodeDragStop={(_,node,all)=>{positionChange(Object.fromEntries(all.map(n=>[n.id,n.position])));setDraft({})}}
-        onConnect={({source,target})=>{if(source!==target)change({edges:connect(g.edges,source,target)})}}
+        onNodeDragStop={(_,node,all)=>{
+          const group=structure.groups.get(node.id)
+          if(group){try{state.change(translate(g,group,node.position))}catch(e){report(e)}}
+          else positionChange(Object.fromEntries(all.map(n=>[n.id,n.position])))
+          setDraft({})
+        }}
+        onConnect={({source,target})=>{if(source!==target&&!structure.groups.has(source)&&!structure.groups.has(target))change({edges:connect(g.edges,source,target)})}}
         onConnectEnd={(event,info)=>{if(!info.isValid&&!info.toNode&&info.fromNode&&'clientX'in event&&(event.target as HTMLElement).closest('.react-flow__pane'))contextAt(event.clientX,event.clientY,info.fromNode.id)}}
         onMoveEnd={(e,p)=>{if(e)change(tree?{treeViewport:p}:{viewport:p},'viewport')}}>
         <Background gap={20} size={1.2} color="var(--line)"/>
@@ -247,6 +323,7 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
         {matching.slice(0,100).map(n=><button key={n.id} onClick={()=>locate(n.id)}>{n.name}</button>)}</div>}
       {menu==='layout'&&<div className="map-pop"><b>布局预览</b>{layouts.map(l=><button key={l} aria-pressed={preview===l} onClick={()=>{setPreview(l);setTimeout(()=>void flow.fitView({padding:.25,maxZoom:1}),60)}}>{l}</button>)}
         <div className="row"><button className="primary" disabled={!preview} onClick={()=>preview&&apply(preview)}>应用</button><button onClick={()=>{setPreview(undefined);setMenu('')}}>取消</button></div>
+        <button aria-pressed={snap} onClick={()=>setSnap(!snap)}>网格吸附 · {snap?'开':'关'}　⌥ 暂停</button>
         <input value={naming} onChange={e=>nameLayout(e.target.value)} placeholder="给当前布局命名"/>
         <button disabled={!naming.trim()} onClick={()=>{
           const saved={name:naming,mode:g.mode,layout:g.layout,positions:Object.fromEntries(g.nodes.map(n=>{const {x,y}=positions(n);return [n.id,{x,y}]})),viewport:flow.getViewport()}
@@ -260,8 +337,12 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
       </div>}
       {active&&<aside className="map-panel" data-testid="node-panel">
         <h3>{selected.length>1?'已选择 '+selected.length+' 个节点':'节点属性'}<Tool label="关闭属性" onClick={()=>chosen([])}><X/></Tool></h3>
-        {selected.length>1?<><div className="map-grid"><button onClick={()=>align('x')}>左对齐</button><button onClick={()=>align('y')}>顶部对齐</button>
-          <button disabled={selected.length<3} onClick={()=>align('x',true)}>水平等距</button><button disabled={selected.length<3} onClick={()=>align('y',true)}>垂直等距</button></div></>:null}
+        {selected.length>1&&<div className="map-grid">
+          {['左对齐','右对齐','顶部对齐','底部对齐','居中对齐','中部对齐','水平等距','垂直等距','网格排列'].map(label=>
+            <button key={label} disabled={label.endsWith('等距')&&selected.length<3} onClick={()=>align(label)}>{label}</button>)}
+          <button onClick={()=>patch({width:Math.min(600,Math.max(140,Math.round(measure(active).width)))})}>统一宽度</button>
+          {!tree&&<><button onClick={()=>makeGroup()}>编组</button><button onClick={()=>makeGroup(true)}>新建分区</button></>}
+        </div>}
         <fieldset disabled={active.lock==='all'}>
         {selected.length===1&&<>
         <label>名称<input data-testid="node-name" maxLength={512} ref={nameRef} value={active.name}
@@ -277,9 +358,11 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
             <option value="compact">简洁</option><option value="normal">标准</option><option value="expanded">展开</option></select>
             <select value={active.shape??'rounded'} onChange={e=>patch({shape:e.target.value as GraphNode['shape']})}>{Object.entries(shapes).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></div>
           <div className="swatches">{colors.map(c=><button key={c} title={c} style={{backgroundColor:c}} onClick={()=>patch({color:c})}/>)}<input type="color" value={active.color??'#ffffff'} onChange={e=>patch({color:e.target.value})}/></div>
+          <div className="map-grid"><label>边框<input type="color" value={active.borderColor??'#d9dce1'} onChange={e=>patch({borderColor:e.target.value},'border')}/></label>
+            <label>文字<input type="color" value={active.titleColor??'#1f2328'} onChange={e=>patch({titleColor:e.target.value},'text-color')}/></label></div>
           <input type="range" min={140} max={600} value={active.width??200} onChange={e=>patch({width:e.target.valueAsNumber},'width')}/>
-          <label>图标或表情<input maxLength={12} value={active.iconId??''} onChange={e=>patch({iconId:e.target.value},'icon')}/></label>
-          <button onClick={()=>patch({shape:undefined,width:undefined,color:undefined,iconId:undefined})}>恢复默认样式</button>
+          <NodeIcons graph={g} nodeId={active.id} selected={selected} vaultId={vaultId} change={graph=>state.change(graph)}/>
+          <button onClick={()=>patch({shape:undefined,width:undefined,color:undefined,titleColor:undefined,borderColor:undefined,iconId:undefined})}>恢复默认样式</button>
         </details>
         {selected.length===1&&<>
         <div className="map-section"><h3>关联目标 · {active.links.length}
@@ -297,6 +380,16 @@ function Canvas({state,catalog,exit,go,focus,create,exchange,history,sync,newNot
         </fieldset>
         <div className="row"><button onClick={()=>patch({lock:active.lock?undefined:'all'})}>{active.lock?<Unlock/>:<Lock/>}{active.lock?'解锁':'锁定'}</button>
           <button onClick={duplicate}>复制</button><button onClick={remove} disabled={!!active.lock}><Trash2/>删除</button></div>
+      </aside>}
+      {group&&!tree&&<aside className="map-panel"><h3>{group.region?'分区背景':'分组属性'}<Tool label="关闭属性" onClick={()=>chosen([])}><X/></Tool></h3>
+        <label>名称<input maxLength={512} value={group.name} onChange={e=>patchGroup(group.id,{name:e.target.value})}/></label>
+        <label>颜色<input type="color" value={group.color??'#7791b6'} onChange={e=>patchGroup(group.id,{color:e.target.value})}/></label>
+        <button onClick={()=>patchGroup(group.id,{locked:!group.locked})}>{group.locked?'解锁':'锁定'}位置</button>
+        {!group.region&&<>
+          <button onClick={()=>patchGroup(group.id,{collapsed:!group.collapsed})}>{group.collapsed?'展开':'折叠'}分组</button>
+          <button onClick={()=>{patchGroup(group.id,{collapsed:false});chosen((structure.members.get(group.id)??[]).map(n=>n.id))}}>选中组内所有节点</button>
+        </>}
+        <button disabled={group.locked||structure.locked.has(group.id)||(structure.members.get(group.id)??[]).some(n=>n.lock==='all')} onClick={()=>{state.change(ungroup(g,group));chosen([])}}>{group.region?'移除分区背景':'取消分组'}</button>
       </aside>}
       {relation&&<aside className="map-panel"><h3>连线属性<Tool label="关闭" onClick={()=>setEdge('')}><X/></Tool></h3>
         <label>文字<input maxLength={20} value={relation.label} onChange={e=>editLine({label:e.target.value})}/></label>

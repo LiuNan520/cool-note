@@ -114,3 +114,23 @@
 .fn-dialog .fields>button.primary{align-self:flex-end}
 .fn-dialog .fields>button{min-height:32px}
 
+.node-size{position:absolute;bottom:1px;right:1px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);width:11px;height:11px;cursor:ew-resize;border-radius:0 0 6px 0}
+.map-shell .react-flow__node-cluster{pointer-events:none!important}
+.group-box{border:1px dashed;border-radius:14px;padding:4px 12px;pointer-events:none}
+.group-box.current{outline:2px solid var(--fg);outline-offset:1px}
+.group-box.collapsed{border-style:solid;pointer-events:auto;box-shadow:0 2px 5px #11182715}
+.group-title{pointer-events:auto;display:flex;align-items:center;gap:6px;cursor:grab;height:30px;min-width:0}
+.group-title:active{cursor:grabbing}
+.group-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.group-title small,.group-box small{color:var(--muted)}
+.map-panel input[type=color]{background:none;border:0;cursor:pointer}
+
+.dialog.fn-dialog:has(.map-export){width:min(930px,95vw)}
+.fn-dialog .fields .map-options label{white-space:nowrap;flex-shrink:0}
+.fn-dialog .map-options select{width:65%}
+.fn-dialog .fields:has(.map-export){max-height:calc(86vh - 148px)}
+.fn-dialog .map-output{min-height:48px}
+.fn-dialog .map-options{max-height:min(415px,calc(86vh - 253px))}
+.fn-dialog .fields>label>select{height:36px}
+@media(max-width:700px){.fn-dialog .map-export{grid-template-columns:1fr}.fn-dialog .map-preview{height:155px}}
+

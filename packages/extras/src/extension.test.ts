@@ -114,3 +114,22 @@ test('即使编辑器持有笔记租约，已撤销或版本过期的脑图也�
   expect(call('library.text',{id:e.id}).content).toBe('# 原文')
   expect(v.open({...header(),docId:e.id,writable:true}).draft).toBeNull()
 })
+
+test('节点分级标签与短词增量索引在更新、移入废纸篓与恢复后同步',()=>{
+  const n={...card('记录',{x:100,y:100}),tags:['备考/英语'],note:'真题详解'}
+  const entry=map({...blank(),nodes:[n]})
+  const find=(query:string)=>call('library.search',{query,quick:false}).items
+  expect(find('tag:备考 type:node')[0].nodeId).toBe(n.id)
+  expect(find('真题详解')[0].entry.id).toBe(entry.id)
+  const saved=call('library.save',{id:entry.id,baseRev:entry.rev,graph:{...blank(),nodes:[{...n,note:'词汇练习',tags:['记忆']}]}})
+  expect(find('真题详解')).toHaveLength(0)
+  expect(find('词汇 tag:记忆')).toHaveLength(1)
+  expect(find('tag:备考 type:node')).toHaveLength(0)
+  changeTree(v,'trash',{opId:uid(),id:entry.id,baseRev:saved.entry.rev})
+  expect(find('词汇')).toHaveLength(0)
+  changeTree(v,'restore',{opId:uid(),id:entry.id})
+  expect(find('词汇')).toHaveLength(1)
+  const current=call('library.check',{rebuild:true})
+  expect(current.indexed).toBe(1)
+  expect(find('词汇')).toHaveLength(1)
+})

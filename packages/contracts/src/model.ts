@@ -33,7 +33,7 @@ export function validGraph(g:Graph) {
   const ids=new Set(g.nodes.map(n=>n.id))
   const groups=new Set(g.groups?.map(n=>n.id))
   if(!forest(g.nodes)||!forest((g.groups??[]).map(group=>({id:group.id,parentId:group.parent}))))return false
-  if(g.nodes.some(n=>n.group&&!groups.has(n.group)))return false
+  if(g.nodes.some(n=>groups.has(n.id)||n.group&&!groups.has(n.group)))return false
   const seen=new Set<string>()
   for(const edge of g.edges){
     const key=pair(edge.a,edge.b)

@@ -15,7 +15,7 @@ export const graphNode = point.extend({
   parentId:uuid.nullable(), status:z.enum(['todo','doing','done','blocked']),
   tags:z.array(title).max(100), links:z.array(ref).max(2000),
   iconId:z.string().max(128).optional(), width:z.number().min(120).max(600).optional(),
-  color:color.optional(), shape:z.enum(['rounded','rect','oval','circle','diamond','pill','text']).optional(),
+  color:color.optional(), titleColor:color.optional(), borderColor:color.optional(), shape:z.enum(['rounded','rect','oval','circle','diamond','pill','text']).optional(),
   density:z.enum(['compact','normal','expanded']).optional(),
   lock:z.enum(['position','all']).optional(), folded:z.boolean().optional(), group:uuid.optional(),
   source:z.object({ ordinal:z.number().int().nonnegative(),baseline:title,level:z.number().int().min(1).max(9), pending:z.boolean().optional() }).optional()

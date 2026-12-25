@@ -67,9 +67,10 @@ function card(n:GraphNode,point:{x:number;y:number},o:PictureOptions) {
   const decoration=image&&/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(image)
     ? '<image href="'+image+'" x="'+(start-24)+'" y="'+(top-9)+'" width="18" height="18"/>'
     : icon?'<text x="'+(start-23)+'" y="'+(top+5)+'" font-size="15">'+(n.iconId!.length<=4?label(n.iconId!,2):'◆')+'</text>':''
+  const stroke=hex(n.borderColor,'#d2d6de')
   const ink=parseInt(fill.slice(1,3),16)*.3+parseInt(fill.slice(3,5),16)*.59+parseInt(fill.slice(5),16)*.11
-  const body='<g transform="translate('+x+' '+y+')" fill="'+(ink<125?'white':'#1f2328')+'">'+
-    '<g fill="'+fill+'" stroke="#d2d6de">'+base+'</g>'+
+  const body='<g transform="translate('+x+' '+y+')" fill="'+hex(n.titleColor,ink<125?'#ffffff':'#1f2328')+'">'+
+    '<g fill="'+fill+'" stroke="'+stroke+'">'+base+'</g>'+
     '<circle cx="'+(17+inset)+'" cy="'+top+'" r="4.6" stroke="'+dots[n.status]+'" fill="'+(n.status==='todo'?'none':dots[n.status])+'"/>'+
     decoration+'<text font-size="14" font-weight="600" x="'+start+'" y="'+(top+5)+'">'+
     label(n.name||'新卡片',(width-start-16-inset)/14)+'</text>'+

@@ -3,7 +3,9 @@ import { graphSchema, schemas, type DataOf, type Method, type Graph, type Catalo
 import { validGraph } from '../../contracts/src/model'
 import type { Vault } from '../../core/src/vault'
 import { fail, hash, safeName } from '../../core/src/files'
-import { contentOf, search } from './search'
+import { inspect } from '../../core/src/inspect'
+import { resolveAnchor } from '../../contracts/src/model'
+import { contentOf, search, rebuild } from './search'
 
 function init(v:Vault) {
   v.checkRoot()
@@ -18,12 +20,33 @@ function init(v:Vault) {
     CREATE TABLE IF NOT EXISTS smart(name TEXT PRIMARY KEY, query TEXT NOT NULL);`)
 }
 
+// Catalog reads never authorize a file access. Files are revalidated separately
+// by Vault.pathFor() before I/O. Invalidate the projection on local or external writes.
+const catalogs=new WeakMap<Vault,{revision:string;data:DataOf<'library.catalog'>}>()
 function catalog(v:Vault) {
-  const rows = v.db.prepare(`SELECT e.id,e.modifiedAt,c.favorite,c.tags,c.visited FROM entries e
+  const revision=String(v.db.prepare('SELECT total_changes() AS n').get()?.n)+'/'+v.db.prepare('PRAGMA data_version').get()?.data_version
+  const previous=catalogs.get(v)
+  if(previous?.revision===revision)return previous.data
+  const rows=v.db.prepare(`SELECT e.id,e.parentId,e.name,e.kind,e.rev,e.modifiedAt,c.favorite,c.tags,c.visited FROM entries e
     LEFT JOIN collections c ON e.id=c.id WHERE e.state='live' AND e.parentId IS NOT NULL ORDER BY e.modifiedAt DESC`).all()
-  const items:CatalogItem[]=rows.map(row=>({...v.entry(String(row.id)), favorite:!!row.favorite, modifiedAt:Number(row.modifiedAt),
-    tags:JSON.parse(String(row.tags??'[]')), visited:Number(row.visited??0)}))
-  return {items,smart:v.db.prepare('SELECT * FROM smart ORDER BY name').all() as {name:string;query:string}[]}
+  const items:CatalogItem[]=rows.map(row=>({
+    id:String(row.id),parentId:String(row.parentId),name:safeName(String(row.name)),kind:row.kind as CatalogItem['kind'],
+    rev:Number(row.rev),path:'',favorite:!!row.favorite,modifiedAt:Number(row.modifiedAt),
+    tags:JSON.parse(String(row.tags??'[]')),visited:Number(row.visited??0)
+  }))
+  const index=new Map(items.map(i=>[i.id,i]))
+  const path=(item:CatalogItem,depth=0):string=>{
+    if(item.path)return item.path
+    if(depth>512)fail('INVALID_FORMAT')
+    if(item.parentId===v.rootId)return item.path=item.name
+    const parent=index.get(item.parentId!)
+    if(!parent||parent.kind!=='folder')fail('INVALID_FORMAT')
+    return item.path=path(parent,depth+1)+'/'+item.name
+  }
+  for(const item of items)path(item)
+  const data={items,smart:v.db.prepare('SELECT * FROM smart ORDER BY name').all() as {name:string;query:string}[]}
+  catalogs.set(v,{revision,data})
+  return data
 }
 
 function validate(graph:Graph) {
@@ -156,14 +179,29 @@ export function extend(v:Vault,method:Method,req:unknown):DataOf<Method>{
     }
     case 'library.check':{
       const {items}=catalog(v)
-      const active=new Set(items.map(i=>i.id))
+      const active=new Map(items.map(i=>[i.id,i]))
+      const byId=new Map<string,string>()
+      const mapNodes=new Map<string,Set<string>>()
       const broken:string[]=[]
       let maps=0,files=0
       for(const i of items){
         try {
           if(i.kind==='map'){
             maps++
-            for(const n of readMap(v,i.id).graph.nodes)for(const link of n.links)if(!active.has(link.docId))broken.push(i.path+' / '+n.name+' 的关联已失效')
+            for(const n of readMap(v,i.id).graph.nodes)for(const link of n.links){
+              const target=active.get(link.docId)
+              const label=i.path+' / '+n.name
+              if(!target){broken.push(label+' 的关联已失效');continue}
+              if(link.nodeId&&target.kind==='map'){
+                if(!mapNodes.has(target.id))mapNodes.set(target.id,new Set(readMap(v,target.id).graph.nodes.map(n=>n.id)))
+                if(!mapNodes.get(target.id)!.has(link.nodeId))broken.push(label+' 的目标节点已移除')
+              }
+              if(link.quote&&target.kind!=='map'&&target.kind!=='folder'){
+                if(!byId.has(target.id))byId.set(target.id,contentOf(v,target))
+                const hit=resolveAnchor(link,byId.get(target.id)!,target.rev)
+                if(hit.status!=='found')broken.push(label+' 的选文需要重新核对')
+              }
+            }
           }else{
             v.pathFor(i.id)
             if(i.kind!=='folder')files++
@@ -171,7 +209,8 @@ export function extend(v:Vault,method:Method,req:unknown):DataOf<Method>{
         }catch{broken.push(i.path+' 暂不可读')}
       }
       const ok=v.db.prepare('PRAGMA quick_check').get()?.quick_check==='ok'&&!v.db.prepare('PRAGMA foreign_key_check').get()
-      return {files,maps,broken,ok}
+      const refresh=schemas[method].parse(req).rebuild
+      return {files,maps,broken,ok,...inspect(v),indexed:refresh?rebuild(v,items):undefined}
     }
     case 'library.search':return search(v,catalog(v).items,schemas[method].parse(req))
     default:return fail('INVALID_REQUEST')
